@@ -2,7 +2,7 @@ class CfgPatches {
 	class main {
 		name = "Non-Radio AI Comms";
 		author = "DairyProductsz";
-		url = "https://community.bistudio.com/wiki";
+		url = "https://github.com/DairyProductsz/A3_NonRadioAIComms";
 
 		requiredVersion = 2.22;
 		requiredAddons[] = {};
