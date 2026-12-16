@@ -4,3 +4,4 @@ hemtt
 hemtt.exe
 *.biprivatekey
 *.hemttprivatekey
+.hemtt/missions/\~* # ignore mission temp files
