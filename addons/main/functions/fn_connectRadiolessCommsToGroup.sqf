@@ -81,9 +81,9 @@ private _EH_combatModeChanged = NRAIC_currentGroup addEventHandler ["CombatModeC
     if (!_clientHasRadio && (count (units _group) > 1)) then {
         private _leader = leader _group;
         if (_newMode == "COMBAT") then {
-            [_leader, false, "Contact", "SentContact", 0.5] call NRAIC_fnc_subtitle;
+            [_leader, false, "_DIRECTSAY", "SentContact", 0.5] call NRAIC_fnc_subtitle;
         } else {
-            [_leader, false, "Area clear", "SentClear", 0.5] call NRAIC_fnc_subtitle;
+            [_leader, false, "_DIRECTSAY", "SentClear", 0.5] call NRAIC_fnc_subtitle;
         };
     };
 }];
@@ -342,27 +342,27 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                 case "HEAL SOLDIER": {
                     private _highlight = _x isEqualTo player;
                     [_leader, _highlight, (str _groupId) + " - Heal", "SentCmdHealSomeone", 2] call NRAIC_fnc_subtitle;
-                    [_x, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+                    [_x, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
                 };
                 case "HEAL SELF": {
                     private _highlight = _x isEqualTo player;
                     [_leader, _highlight, (str _groupId) + " - Patch yourself up", "SentCmdHealSelf", 2] call NRAIC_fnc_subtitle;
-                    [_x, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+                    [_x, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
                 };
                 case "REPAIR VEHICLE": {
                     private _highlight = _x isEqualTo player;
                     [_leader, _highlight, (str _groupId) + " - Repair", "SentCmdRepair", 2] call NRAIC_fnc_subtitle;
-                    [_x, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+                    [_x, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
                 };
                 case "REFUEL": {
                     private _highlight = _x isEqualTo player;
                     [_leader, _highlight, (str _groupId) + " - Refuel vehicle", "SentCmdRefuel", 2] call NRAIC_fnc_subtitle;
-                    [_x, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+                    [_x, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
                 };
                 case "REARM": {
                     private _highlight = _x isEqualTo player;
                     [_leader, _highlight, (str _groupId) + " - Rearm", "SentCmdRearm", 1] call NRAIC_fnc_subtitle;
-                    [_x, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+                    [_x, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
                 };
                 case "SUPPORT": {
                     private _highlight = _x isEqualTo player;
@@ -387,7 +387,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                 };
                 case "": {
                     if ((NRAIC_replyReadyWhenDone find _prevCommand) isNotEqualTo -1) then {
-                        [_x, false, "Ready", "SentCommandCompleted", 0.5] call NRAIC_fnc_subtitle;
+                        [_x, false, "_DIRECTSAY", "SentCommandCompleted", 0.5] call NRAIC_fnc_subtitle;
                     };
                 };
             };
@@ -483,19 +483,11 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
             [_leader, true, _engageOrderText, "SentEngageNoTarget", 1] call NRAIC_fnc_subtitle;
         };
 
-        private _engagingText = "Engaging - ";
-        if (_engagingCount > 1) then {
-            _engagingText = [_engaging] call NRAIC_fnc_formatOrderTextPrefix;
-            _engagingText = _engagingText + "- Engaging - ";
-        };
-
         private _acknowledgingUnit = _engaging select 0;
         private _assignedTarget = assignedTarget _acknowledgingUnit;
-        private _targetDisplayName = [configOf(_assignedTarget)] call BIS_fnc_displayName;
-        _engagingText = _engagingText + _targetDisplayName;
 
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, _engagingText, "SentNotifyAttack", 1] call NRAIC_fnc_subtitle;
+            [_acknowledgingUnit, false, "_DIRECTSAY", "SentNotifyAttack", 1] call NRAIC_fnc_subtitle;
         };
 
         if ((NRAIC_newContactReport find _assignedTarget) isNotEqualTo -1) then {
@@ -512,7 +504,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _acknowledgingUnit = _hiding select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+            [_acknowledgingUnit, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
         };
     };
 
@@ -539,7 +531,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _acknowledgingUnit = _gettingIn select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+            [_acknowledgingUnit, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
         };
     };
 
@@ -552,7 +544,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _acknowledgingUnit = _gettingOut select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+            [_acknowledgingUnit, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
         };
     };
 
@@ -565,7 +557,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _acknowledgingUnit = _stopping select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+            [_acknowledgingUnit, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
         };
     };
 
@@ -578,7 +570,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _acknowledgingUnit = _actions select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, "Copy", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
+            [_acknowledgingUnit, false, "_DIRECTSAY", "SentConfirmOther", 0.5] call NRAIC_fnc_subtitle;
         };
     };
 
@@ -589,7 +581,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         [_leader, _highlight, "Suppressive fire", "SentCmdSuppress", 1] call NRAIC_fnc_subtitle;
 
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, "Suppressing", "SentConfirmSuppress", 1] call NRAIC_fnc_subtitle;
+            [_acknowledgingUnit, false, "_DIRECTSAY", "SentConfirmSuppress", 1] call NRAIC_fnc_subtitle;
         };
     } else {
         private _assignedTargetsCount = count _assignedTargets;
@@ -617,48 +609,38 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
     private _currentFormation = formation NRAIC_currentGroup;
     if (_currentFormation isNotEqualTo NRAIC_prevFormation) then {
-        private _formationText = "Formation - ";
         private _directSayConfig = "SentForm";
         switch (_currentFormation) do {
             case "COLUMN": {
-                _formationText = _formationText + "Column";
                 _directSayConfig = _directSayConfig + "Column";
             };
             case "STAG COLUMN": {
-                _formationText = _formationText + "Staggered col.";
                 _directSayConfig = _directSayConfig + "StaggeredColumn";
             };
             case "WEDGE": {
-                _formationText = _formationText + "Wedge";
                 _directSayConfig = _directSayConfig + "Wedge";
             };
             case "ECH LEFT": {
-                _formationText = _formationText + "Echelon L.";
                 _directSayConfig = _directSayConfig + "EcholonLeft";
             };
             case "ECH RIGHT": {
-                _formationText = _formationText + "Echelon R.";
                 _directSayConfig = _directSayConfig + "EcholoNRCght";
             };
             case "VEE": {
-                _formationText = _formationText + "Vee";
                 _directSayConfig = _directSayConfig + "Vee";
             };
             case "LINE": {
-                _formationText = _formationText + "Line";
                 _directSayConfig = _directSayConfig + "Line";
             };
             case "FILE": {
-                _formationText = _formationText + "File";
                 _directSayConfig = _directSayConfig + "File";
             };
             case "DIAMOND": {
-                _formationText = _formationText + "Diamond";
                 _directSayConfig = _directSayConfig + "Diamond";
             };
         };
 
-        [_leader, false, _formationText, _directSayConfig, 1] call NRAIC_fnc_subtitle;
+        [_leader, false, "_DIRECTSAY", _directSayConfig, 1] call NRAIC_fnc_subtitle;
 
         NRAIC_prevFormation = _currentFormation;
     };
@@ -732,14 +714,12 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                 private _highlight = (_nextSpeechData select 2) || _playerSpeaking;
                 private _message = _nextSpeechData select 3;
                 private _directSayFallback = _nextSpeechData select 4;
+                private _forceDirectSay = _message isEqualTo "_DIRECTSAY";
 
                 if (!_playerSpeaking) then {
                     private _prefix = str (groupId _unit) + ":  ";
                     _message = _prefix + _message;
                 };
-
-                private _forceDirectSayIfSaying = ["SentConfirmSuppress", "SentConfirmOther", "SentNotifyAttack", "SentCommandCompleted", "SentContact", "SentClear"];
-                private _forceDirectSay = (_forceDirectSayIfSaying find _directSayFallback) isNotEqualTo -1;
 
                 private _unitInVehicle = (vehicle _unit) isNotEqualTo _unit;
 
