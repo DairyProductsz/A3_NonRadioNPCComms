@@ -1,0 +1,9 @@
+name = "Non-Radio AI Comms"
+author = "DairyProductsz"
+prefix = "nraic"
+mainprefix = "z"
+
+[version]
+major = 0
+minor = 1
+patch = 0
