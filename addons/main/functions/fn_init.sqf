@@ -4,6 +4,7 @@ NRAIC_events = [];
 NRAIC_currentGroup = objNull;
 
 NRAIC_newContactReport = [];
+NRAIC_spottedHistory = [];
 NRAIC_nextContactReportUpdate = -1;
 
 NRAIC_replyReadyWhenDone = ["MOVE", "HEAL SOLDIER", "HEAL SELF", "REPAIR VEHICLE", "REFUEL", "REARM", "SUPPORT", "GET IN", "GET OUT"];

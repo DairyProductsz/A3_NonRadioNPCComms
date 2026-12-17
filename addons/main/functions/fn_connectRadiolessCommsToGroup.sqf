@@ -1,9 +1,11 @@
 #define CONTACT_REPORT_RATE 2
 #define MAX_RANGE 50 // Consistent with max range for directSay. TODO make adjustable via CBA?
 
+params["_group"];
+
 call NRAIC_fnc_cleanup;
 
-NRAIC_currentGroup = _this select 0;
+NRAIC_currentGroup = _group;
 NRAIC_prevFormation = formation NRAIC_currentGroup;
 
 private _EH_checkUnitKIA = NRAIC_currentGroup addEventHandler ["UnitLeft", {
@@ -65,15 +67,26 @@ private _EH_enemyDetected = NRAIC_currentGroup addEventHandler ["EnemyDetected",
 
     private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
 
-     // TODO remove "spotted" var from enemies during cleanup
     if (!_clientHasRadio && (count (units _group) > 1) && !(_newTarget getVariable ["spotted", false])) then {
         _newTarget setVariable ["spotted", true];
         NRAIC_newContactReport pushBack _newTarget;
+        NRAIC_spottedHistory pushBack _newTarget;
+
+        _newTarget addEventHandler ["Killed", {
+            params ["_unit", "_killer", "_instigator", "_useEffects", "_shot", "_real"];
+            _unit setVariable ["spotted", false];
+
+            private _spottedHistoryIndex = NRAIC_spottedHistory find _unit;
+            if (_spottedHistoryIndex isNotEqualTo -1) then {
+                NRAIC_spottedHistory deleteAt _spottedHistoryIndex;
+            };
+        }];
     };
 }];
 NRAIC_events pushBack [NRAIC_currentGroup, "EnemyDetected", _EH_enemyDetected];
 
-private _EH_combatModeChanged = NRAIC_currentGroup addEventHandler ["CombatModeChanged", { // Not the same as combat command; usually only changes when NPC leader calls out "contact" or "area clear"
+// Not the same as direct combat mode commands. This usually only changes when NPC leader calls out "contact" or "area clear"
+private _EH_combatModeChanged = NRAIC_currentGroup addEventHandler ["CombatModeChanged", {
     params ["_group", "_newMode"];
 
     private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
@@ -150,16 +163,21 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     }];
     NRAIC_events pushBack [_x, "Fired", _EH_onUnitFiring];
 
+    // TODO also track if player has radio in inventory when setting vehicle speaker info
     private _getInEvent = {
         params ["_unit", "_role", "_vehicle", "_turret"];
-        _unit setVariable ["speaker", speaker _unit];
-        _unit setSpeaker "NoVoice";
+        _unit setVariable ["originalSpeaker", speaker _unit];
+        _unit setSpeaker "novoice";
     };
 
     private _getOutEvent = {
         params ["_unit", "_role", "_vehicle", "_turret", "_isEject"];
-        private _speaker = _unit getVariable ["speaker", "NoVoice"];
-        _unit setSpeaker _speaker;
+        private _speaker = speaker _unit; // Incase another script sets speaker
+        if (_speaker isEqualTo "novoice") then {
+            private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
+            _unit setSpeaker _originalSpeaker;
+            _unit setVariable ["handleVehicleSpeaker", false];
+        };
     };
 
     private _EH_getIn = _x addEventHandler ["GetInMan", _getInEvent];
@@ -215,6 +233,18 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     private _units = units NRAIC_currentGroup;
 
     {
+        private _handleVehicleSpeaker = _x getVariable ["handleVehicleSpeaker", false];
+
+        if (_handleVehicleSpeaker) then {
+            _x setVariable ["handleVehicleSpeaker", false];
+
+            private _speaker = speaker _x;
+            if (_speaker isNotEqualTo "novoice") then { // Incase another script changes speaker
+                _x setVariable ["originalSpeaker", _speaker];
+            };
+            _x setSpeaker "novoice";
+        };
+
         if (_x isEqualTo _leader) then { continue };
 
         _groupId = groupId _x;
@@ -714,14 +744,14 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                 private _highlight = (_nextSpeechData select 2) || _playerSpeaking;
                 private _message = _nextSpeechData select 3;
                 private _directSayFallback = _nextSpeechData select 4;
-                private _forceDirectSay = _message isEqualTo "_DIRECTSAY";
+
+                private _unitInVehicle = (vehicle _unit) isNotEqualTo _unit;
+                private _forceDirectSay = _unitInVehicle || (_message isEqualTo "_DIRECTSAY");
 
                 if (!_playerSpeaking) then {
                     private _prefix = str (groupId _unit) + ":  ";
                     _message = _prefix + _message;
                 };
-
-                private _unitInVehicle = (vehicle _unit) isNotEqualTo _unit;
 
                 if ((_playerSpeaking || (player distance _unit < MAX_RANGE)) && !_forceDirectSay) then {
                     if (_highlight) then {
@@ -731,7 +761,10 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                     };
                 };
                 if (_unitInVehicle) then {
-                    [_unit, _directSayFallback] call NRAIC_fnc_vehicleSpeak;
+                    private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
+                    _unit setSpeaker _originalSpeaker;
+                    _unit directSay _directSayFallback;
+                    _unit setVariable ["handleVehicleSpeaker", true];
                 } else {
                     if ((_unit isNotEqualTo player) && _forceDirectSay) then {
                         _unit directSay _directSayFallback;

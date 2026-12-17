@@ -21,7 +21,6 @@ class CfgFunctions {
 			class formatOrderTextPrefix {};
 			class getDistanceDirectionText {};
 			class subtitle {};
-			class vehicleSpeak {};
             class init {
                 postInit = 1;
             };
