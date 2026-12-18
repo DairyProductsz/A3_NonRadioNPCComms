@@ -14,4 +14,6 @@ NRAIC_queue = [];
 NRAIC_lowPriorityQueue = [];
 NRAIC_nextAllowedSpeech = -1;
 
+NRAIC_clientPreviouslyHadRadio = false;
+
 [group player] spawn NRAIC_fnc_connectRadiolessCommsToGroup;

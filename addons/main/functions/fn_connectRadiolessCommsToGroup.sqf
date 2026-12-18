@@ -7,6 +7,7 @@ call NRAIC_fnc_cleanup;
 
 NRAIC_currentGroup = _group;
 NRAIC_prevFormation = formation NRAIC_currentGroup;
+NRAIC_clientPreviouslyHadRadio = call NRAIC_fnc_clientHasRadio;
 
 private _EH_checkUnitKIA = NRAIC_currentGroup addEventHandler ["UnitLeft", {
     params ["_group", "_oldUnit"];
@@ -163,11 +164,13 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     }];
     NRAIC_events pushBack [_x, "Fired", _EH_onUnitFiring];
 
-    // TODO also track if player has radio in inventory when setting vehicle speaker info
     private _getInEvent = {
         params ["_unit", "_role", "_vehicle", "_turret"];
-        _unit setVariable ["originalSpeaker", speaker _unit];
-        _unit setSpeaker "novoice";
+        private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
+        if (!_clientHasRadio) then {
+            _unit setVariable ["originalSpeaker", speaker _unit];
+            _unit setSpeaker "novoice";
+        };
     };
 
     private _getOutEvent = {
@@ -202,8 +205,38 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         continue;
     };
 
+    private _units = units NRAIC_currentGroup;
     private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
-    if (_clientHasRadio) then { continue };
+    {        
+        private _handleVehicleSpeaker = _x getVariable ["handleVehicleSpeaker", false];
+        if (_handleVehicleSpeaker) then {
+            _x setVariable ["handleVehicleSpeaker", false];
+        };
+
+        private _unitInVehicle = (vehicle _x) isNotEqualTo _x;
+        if (_unitInVehicle && (_handleVehicleSpeaker || (_clientHasRadio isNotEqualTo NRAIC_clientPreviouslyHadRadio))) then {
+            private _speaker = speaker _x;
+            private _speakerChanged = _speaker isNotEqualTo "novoice"; // Incase another script changes speaker
+            if (!_clientHasRadio) then {
+                if (_speakerChanged) then {
+                    _x setVariable ["originalSpeaker", _speaker];
+                };
+                _x setSpeaker "novoice";
+            } else {
+                if (_speakerChanged) then {
+                    _x setVariable ["originalSpeaker", _speaker];
+                } else {
+                    private _originalSpeaker = _x getVariable ["originalSpeaker", "novoice"];
+                    _x setSpeaker _originalSpeaker;
+                };
+            };
+        };
+    } forEach _units;
+
+    if (_clientHasRadio) then {
+        NRAIC_clientPreviouslyHadRadio = _clientHasRadio;
+        continue;
+    };
 
     // Check for any delta in the below parameters to determine if unit was given an order and/or doing an action that they verbally respond to
     private _combatBehaviours = [
@@ -230,21 +263,8 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     private _assignedTargets = [];
 
     private _leader = leader NRAIC_currentGroup;
-    private _units = units NRAIC_currentGroup;
 
     {
-        private _handleVehicleSpeaker = _x getVariable ["handleVehicleSpeaker", false];
-
-        if (_handleVehicleSpeaker) then {
-            _x setVariable ["handleVehicleSpeaker", false];
-
-            private _speaker = speaker _x;
-            if (_speaker isNotEqualTo "novoice") then { // Incase another script changes speaker
-                _x setVariable ["originalSpeaker", _speaker];
-            };
-            _x setSpeaker "novoice";
-        };
-
         if (_x isEqualTo _leader) then { continue };
 
         _groupId = groupId _x;
@@ -779,4 +799,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
             };
         };
     };
+
+    NRAIC_clientPreviouslyHadRadio = _clientHasRadio;
 }, 0.2]] call BIS_fnc_loop;
