@@ -2,6 +2,7 @@
 #define MAX_RANGE 50 // Consistent with max range for directSay. TODO make adjustable via CBA?
 #define LOW_FUEL_CALLOUT 0.3
 #define NO_FUEL_CALLOUT 0.1
+#define INJURED_CALLOUT 0.5
 
 params["_group"];
 
@@ -207,6 +208,9 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
     private _currentAssignedTarget = assignedTarget _x;
     _x setVariable ["prevAssignedTarget", _currentAssignedTarget];
+
+    private _currentInjured = (damage _x) >= INJURED_CALLOUT;
+    _x setVariable ["prevInjured", _currentInjured];
     
     _x setVariable ["prevVehicleMoveCommand", ""];
     _x setVariable ["prevVehicleTargetCommand", objNull];
@@ -225,7 +229,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
     private _clientRadioStateChanged = _clientHasRadio isNotEqualTo NRAIC_clientPreviouslyHadRadio;
 
-    {        
+    {
         private _handleVehicleSpeaker = _x getVariable ["handleVehicleSpeaker", false];
         if (_handleVehicleSpeaker) then {
             _x setVariable ["handleVehicleSpeaker", false];
@@ -380,6 +384,15 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     private _leader = leader NRAIC_currentGroup;
 
     {
+        private _currentInjured = (damage _x) >= INJURED_CALLOUT;
+        private _prevInjured = _x getVariable ["prevInjured", ""];
+        if (_currentInjured isNotEqualTo _prevInjured) then {
+            _x setVariable ["prevInjured", _currentInjured];
+            if (_currentInjured) then {
+                [_x, false, "_DIRECTSAY", "SentHealthCritical", 0.5] call NRAIC_fnc_subtitle;
+            };
+        };
+
         if (_x isEqualTo _leader) then { continue };
 
         _groupId = groupId _x;
@@ -927,7 +940,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                     _unit directSay _directSayFallback;
                     _unit setVariable ["handleVehicleSpeaker", true];
                 } else {
-                    if ((_unit isNotEqualTo player) && _forceDirectSay) then {
+                    if ((!_playerSpeaking) && _forceDirectSay) then {
                         _unit directSay _directSayFallback;
                     };
                 };
