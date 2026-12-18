@@ -588,16 +588,22 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
     private _movingCount = count _moving;
     if (_movingCount > 0) then {
-        private _movingText = "Group ";
-        private _allMove = _movingCount >= ((count _units) - 1);
-        if (!_allMove) then {
-            _movingText = [_moving] call NRAIC_fnc_formatOrderTextPrefix;
+        private _expectedDestinationData = expectedDestination (_moving select 0);
+        private _planningMode = _expectedDestinationData select 1;
+
+        if (_planningMode isEqualTo "LEADER PLANNED") then {
+            private _movingText = "Group ";
+            private _allMove = _movingCount >= ((count _units) - 1);
+            if (!_allMove) then {
+                _movingText = [_moving] call NRAIC_fnc_formatOrderTextPrefix;
+            };
+
+            private _highlight = ((!_allMove) && ((_moving find player) isNotEqualTo -1));
+
+            private _position = _expectedDestinationData select 0;
+            _movingText = _movingText + "- Move" + ([_leader, _position, false] call NRAIC_fnc_getDistanceDirectionText);
+            [_leader, _highlight, _movingText, "SentFormPosAdvance", 1] call NRAIC_fnc_subtitle;
         };
-
-        private _highlight = ((!_allMove) && ((_moving find player) isNotEqualTo -1));
-
-        _movingText = _movingText + "- Move";
-        [_leader, _highlight, _movingText, "SentFormPosAdvance", 1] call NRAIC_fnc_subtitle;
     };
 
     if (_gettingIn isNotEqualTo []) then {
@@ -673,7 +679,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
             if (_leaderInCombat) then {
                 _middleText = "- Engage - ";
             };
-            _assignedTargetsText = _assignedTargetsText + _middleText + _targetDisplayName + ([_leader, _assignedTarget, true] call NRAIC_fnc_getDistanceDirectionText);
+            _assignedTargetsText = _assignedTargetsText + _middleText + _targetDisplayName + ([_leader, getPos _assignedTarget, true] call NRAIC_fnc_getDistanceDirectionText);
             
             private _highlight = (_assignedTargets find player) isNotEqualTo -1;
             [_leader, _highlight, _assignedTargetsText, "SentEngageNoTarget", 3] call NRAIC_fnc_subtitle;
@@ -759,7 +765,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
             };
         } forEach _units;
 
-        private _distanceDirectionText = [_reportingUnit, _target, false] call NRAIC_fnc_getDistanceDirectionText;
+        private _distanceDirectionText = [_reportingUnit, getPos _target, false] call NRAIC_fnc_getDistanceDirectionText;
         private _contactText = "Contact - " + _targetDisplayName + _distanceDirectionText;
 
         [_reportingUnit, false, _contactText, "SentEnemyContact", 2] call NRAIC_fnc_subtitle;
