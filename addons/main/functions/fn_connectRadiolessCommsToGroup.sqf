@@ -1,5 +1,7 @@
 #define CONTACT_REPORT_RATE 2
 #define MAX_RANGE 50 // Consistent with max range for directSay. TODO make adjustable via CBA?
+#define LOW_FUEL_CALLOUT 0.3
+#define NO_FUEL_CALLOUT 0.1
 
 params["_group"];
 
@@ -205,6 +207,10 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
     private _currentAssignedTarget = assignedTarget _x;
     _x setVariable ["prevAssignedTarget", _currentAssignedTarget];
+    
+    _x setVariable ["prevVehicleMoveCommand", ""];
+    _x setVariable ["prevVehicleTargetCommand", objNull];
+    _x setVariable ["prevVehicleFuel", 1];
 } forEach units NRAIC_currentGroup;
 
 // Main loop
@@ -225,21 +231,118 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
             _x setVariable ["handleVehicleSpeaker", false];
         };
 
-        private _unitInVehicle = (vehicle _x) isNotEqualTo _x;
-        if (_unitInVehicle && (_handleVehicleSpeaker || _clientRadioStateChanged)) then {
-            private _speaker = speaker _x;
-            private _speakerChanged = _speaker isNotEqualTo "novoice"; // Incase another script changes speaker
-            if (!_clientHasRadio) then {
-                if (_speakerChanged) then {
-                    _x setVariable ["originalSpeaker", _speaker];
-                };
-                _x setSpeaker "novoice";
-            } else {
-                if (_speakerChanged) then {
-                    _x setVariable ["originalSpeaker", _speaker];
+        private _vehicle = vehicle _x;
+        private _unitInVehicle = _vehicle isNotEqualTo _x;
+        if (_unitInVehicle) then {
+            private _effectiveCommander = effectiveCommander _vehicle;
+            if (_x isEqualTo _effectiveCommander) then {
+                private _vehicleMoveInfo = vehicleMoveInfo _vehicle;
+                private _moveInfo = _vehicleMoveInfo select 0;
+                private _prevVehicleMoveCommand = _x getVariable ["prevVehicleMoveCommand", ""];
+                
+                if (_moveInfo isEqualTo "DirectByComander") then {
+                    private _currentVehicleMoveCommand = _vehicleMoveInfo select 1;
+                    if (_clientRadioStateChanged) then {
+                        _prevVehicleMoveCommand = _currentVehicleMoveCommand;
+                        _x setVariable ["prevVehicleMoveCommand", _prevVehicleMoveCommand];
+                    };
+
+                    if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
+                        _x setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
+
+                        if (!_clientHasRadio) then {
+                            switch (_currentVehicleMoveCommand) do {
+                                case "LEFT": {
+                                    [_x, false, "_DIRECTSAY", "VehicleLeft", 0.5] call NRAIC_fnc_subtitle;
+                                };
+                                case "RIGHT": {
+                                    [_x, false, "_DIRECTSAY", "VehicleRight", 0.5] call NRAIC_fnc_subtitle;
+                                };
+                            };
+                        };
+                    };
                 } else {
-                    private _originalSpeaker = _x getVariable ["originalSpeaker", "novoice"];
-                    _x setSpeaker _originalSpeaker;
+                    private _currentVehicleMoveCommand = _moveInfo;
+                    if (_clientRadioStateChanged) then {
+                        _prevVehicleMoveCommand = _currentVehicleMoveCommand;
+                        _x setVariable ["prevVehicleMoveCommand", _prevVehicleMoveCommand];
+                    };
+
+                    if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
+                        _x setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
+
+                        if (!_clientHasRadio) then {
+                            switch (_currentVehicleMoveCommand) do {
+                                case "FORMATION": {
+                                    [_x, false, "_DIRECTSAY", "VehicleJoin", 0.5] call NRAIC_fnc_subtitle;
+                                };
+                                case "MOVE": {
+                                    [_x, false, "_DIRECTSAY", "SentFormPosAdvance", 0.5] call NRAIC_fnc_subtitle;
+                                };
+                                case "STOP": {
+                                    [_x, false, "_DIRECTSAY", "VehicleStop", 0.5] call NRAIC_fnc_subtitle;
+                                };
+                            };
+                        };
+                    };
+                };
+
+                private _currentVehicleTargetCommand = getAttackTarget _vehicle;
+                private _prevVehicleTargetCommand = _x getVariable ["prevVehicleTargetCommand", objNull];
+                if (_clientRadioStateChanged) then {
+                    _prevVehicleTargetCommand = _currentVehicleTargetCommand;
+                    _x setVariable ["prevVehicleTargetCommand", _prevVehicleTargetCommand];
+                };
+
+                if (_currentVehicleTargetCommand isNotEqualTo _prevVehicleTargetCommand) then {
+                    _x setVariable ["prevVehicleTargetCommand", _currentVehicleTargetCommand];
+
+                    if (!_clientHasRadio) then {
+                        if (_currentVehicleTargetCommand isEqualTo objNull) then {
+                            [_x, false, "_DIRECTSAY", "VehicleNoTarget", 0.5] call NRAIC_fnc_subtitle;
+                        } else {
+                            [_x, false, "_DIRECTSAY", "VehicleWatchTgt", 0.5] call NRAIC_fnc_subtitle;
+                        };
+                    };
+                };
+
+                private _currentVehicleFuel = fuel _vehicle;
+                private _prevVehicleFuel = _x getVariable ["prevVehicleFuel", objNull];
+                if (_clientRadioStateChanged) then {
+                    _prevVehicleFuel = _currentVehicleFuel;
+                    _x setVariable ["prevVehicleFuel", _prevVehicleFuel];
+                };
+
+                if (_currentVehicleFuel isNotEqualTo _prevVehicleFuel) then {
+                    _x setVariable ["prevVehicleFuel", _currentVehicleFuel];
+
+                    if (!_clientHasRadio) then {
+                        if ((_prevVehicleFuel >= LOW_FUEL_CALLOUT) && (_currentVehicleFuel < LOW_FUEL_CALLOUT)) then {
+                            [_x, false, "_DIRECTSAY", "SentFuelLow", 0.5] call NRAIC_fnc_subtitle;
+                        } else {
+                            if ((_prevVehicleFuel >= NO_FUEL_CALLOUT) && (_currentVehicleFuel < NO_FUEL_CALLOUT)) then {
+                                [_x, false, "_DIRECTSAY", "SentFuelCritical", 0.5] call NRAIC_fnc_subtitle;
+                            };
+                        };
+                    };
+                };
+            };
+
+            if (_handleVehicleSpeaker || _clientRadioStateChanged) then {
+                private _speaker = speaker _x;
+                private _speakerChanged = _speaker isNotEqualTo "novoice"; // Incase another script changes speaker
+                if (!_clientHasRadio) then {
+                    if (_speakerChanged) then {
+                        _x setVariable ["originalSpeaker", _speaker];
+                    };
+                    _x setSpeaker "novoice";
+                } else {
+                    if (_speakerChanged) then {
+                        _x setVariable ["originalSpeaker", _speaker];
+                    } else {
+                        private _originalSpeaker = _x getVariable ["originalSpeaker", "novoice"];
+                        _x setSpeaker _originalSpeaker;
+                    };
                 };
             };
         };
@@ -682,7 +785,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
             _assignedTargetsText = _assignedTargetsText + _middleText + _targetDisplayName + ([_leader, getPos _assignedTarget, true] call NRAIC_fnc_getDistanceDirectionText);
             
             private _highlight = (_assignedTargets find player) isNotEqualTo -1;
-            [_leader, _highlight, _assignedTargetsText, "SentEngageNoTarget", 3] call NRAIC_fnc_subtitle;
+            [_leader, _highlight, _assignedTargetsText, "SentWatchTgt", 3] call NRAIC_fnc_subtitle;
 
             if ((NRAIC_newContactReport find _assignedTarget) isNotEqualTo -1) then {
                 NRAIC_newContactReport resize 0;
