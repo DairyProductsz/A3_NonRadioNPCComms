@@ -194,7 +194,17 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         [_x, "", _unitVehicle, ""] call _getInEvent;
     };
 
+    private _currentBehaviour = combatBehaviour _x;
+    _x setVariable ["prevBehaviour", _currentBehaviour];
 
+    private _currentCombatMode = unitCombatMode _x;
+    _x setVariable ["prevCombatMode", _currentCombatMode];
+
+    private _currentCommand = currentCommand _x;
+    _x setVariable ["prevCommand", _currentCommand];
+
+    private _currentAssignedTarget = assignedTarget _x;
+    _x setVariable ["prevAssignedTarget", _currentAssignedTarget];
 } forEach units NRAIC_currentGroup;
 
 // Main loop
@@ -272,14 +282,14 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         _groupId = groupId _x;
 
         private _currentBehaviour = combatBehaviour _x;
-        private _prevBehaviour = _x getVariable ["_prevBehaviour", ""];
+        private _prevBehaviour = _x getVariable ["prevBehaviour", ""];
         if (_clientRadioStateChanged) then {
             _prevBehaviour = _currentBehaviour;
-            _x setVariable ["_prevBehaviour", _prevBehaviour];
+            _x setVariable ["prevBehaviour", _prevBehaviour];
         };
 
         if (_currentBehaviour isNotEqualTo _prevBehaviour) then {
-            _x setVariable ["_prevBehaviour", _currentBehaviour];
+            _x setVariable ["prevBehaviour", _currentBehaviour];
             switch (_currentBehaviour) do {
                 case "CARELESS": {
                     (_combatBehaviours select 0) pushBack _x;
@@ -300,14 +310,14 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         };
 
         private _currentCombatMode = unitCombatMode _x;
-        private _prevCombatMode = _x getVariable ["_prevCombatMode", ""];
+        private _prevCombatMode = _x getVariable ["prevCombatMode", ""];
         if (_clientRadioStateChanged) then {
             _prevCombatMode = _currentCombatMode;
-            _x setVariable ["_prevCombatMode", _prevCombatMode];
+            _x setVariable ["prevCombatMode", _prevCombatMode];
         };
 
         if (_currentCombatMode isNotEqualTo _prevCombatMode) then {
-            _x setVariable ["_prevCombatMode", _currentCombatMode];
+            _x setVariable ["prevCombatMode", _currentCombatMode];
 
             private _prevHoldFire = false;
             private _prevEngageAtWill = false;
@@ -388,14 +398,14 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         };
 
         private _currentCommand = currentCommand _x;
-        private _prevCommand = _x getVariable ["_prevCommand", ""];
+        private _prevCommand = _x getVariable ["prevCommand", ""];
         if (_clientRadioStateChanged) then {
             _prevCommand = _currentCommand;
-            _x setVariable ["_prevCommand", _prevCommand];
+            _x setVariable ["prevCommand", _prevCommand];
         };
 
         if (_currentCommand isNotEqualTo _prevCommand) then {
-            _x setVariable ["_prevCommand", _currentCommand];
+            _x setVariable ["prevCommand", _currentCommand];
             switch (_currentCommand) do {
                 case "ATTACK": { // "Engage" order
                     _engaging pushBack _x;
@@ -461,14 +471,14 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         };
 
         private _currentAssignedTarget = assignedTarget _x;
-        private _prevAssignedTarget = _x getVariable ["_prevAssignedTarget", objNull];
+        private _prevAssignedTarget = _x getVariable ["prevAssignedTarget", objNull];
         if (_clientRadioStateChanged) then {
             _prevAssignedTarget = _currentAssignedTarget;
-            _x setVariable ["_prevAssignedTarget", _prevAssignedTarget];
+            _x setVariable ["prevAssignedTarget", _prevAssignedTarget];
         };
 
         if (_currentAssignedTarget isNotEqualTo _prevAssignedTarget) then {
-            _x setVariable ["_prevAssignedTarget", _currentAssignedTarget];
+            _x setVariable ["prevAssignedTarget", _currentAssignedTarget];
             if (_currentAssignedTarget isNotEqualTo objNull) then {
                 _assignedTargets pushBack _x;
             };

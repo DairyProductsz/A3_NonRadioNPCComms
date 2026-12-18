@@ -6,5 +6,5 @@ mainprefix = "z"
 [version]
 major = 0
 minor = 2
-patch = 2
+patch = 3
 build = 0
