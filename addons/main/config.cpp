@@ -17,10 +17,10 @@ class CfgFunctions {
 		class functions {
 			class cleanup {};
 			class clientHasRadio {};
-			class connectRadiolessCommsToGroup {};
+			class connectToGroup {};
 			class formatOrderTextPrefix {};
 			class getDistanceDirectionText {};
-			class subtitle {};
+			class queueSpeech {};
             class init {
                 postInit = 1;
             };
