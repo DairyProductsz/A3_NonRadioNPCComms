@@ -1,5 +1,6 @@
 NRAIC_queue resize 0;
 NRAIC_lowPriorityQueue resize 0;
+NRAIC_sendIfQueuesClear resize 0;
 NRAIC_nextAllowedSpeech = -1;
 
 NRAIC_newContactReport resize 0;

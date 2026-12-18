@@ -5,9 +5,9 @@ mainprefix = "z"
 
 [version]
 major = 0
-minor = 2
-patch = 3
-build = 1
+minor = 3
+patch = 0
+build = 0
 
 [files]
 exclude = [

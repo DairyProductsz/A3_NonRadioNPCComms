@@ -12,6 +12,7 @@ NRAIC_prevFormation = "WEDGE";
 
 NRAIC_queue = [];
 NRAIC_lowPriorityQueue = [];
+NRAIC_sendIfQueuesClear = [];
 NRAIC_nextAllowedSpeech = -1;
 
 NRAIC_clientPreviouslyHadRadio = false;

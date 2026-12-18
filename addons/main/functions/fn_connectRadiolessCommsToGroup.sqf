@@ -770,13 +770,20 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
     // Speech queue
     private _nextSpeechData = objNull;
-    private _speechFromMainQueue = true;
+    private _speechQueueType = 0; // 0 = main, 1 = low priority, 2 = only send if previous queues clear
     if (NRAIC_queue isNotEqualTo []) then {
-        _nextSpeechData = NRAIC_queue select 0
+        _nextSpeechData = NRAIC_queue select 0;
+        NRAIC_sendIfQueuesClear resize 0;
     } else {
         if (NRAIC_lowPriorityQueue isNotEqualTo []) then {
             _nextSpeechData = NRAIC_lowPriorityQueue select 0;
-            _speechFromMainQueue = false;
+            _speechQueueType = 1;
+            NRAIC_sendIfQueuesClear resize 0;
+        } else {
+            if (NRAIC_sendIfQueuesClear isNotEqualTo []) then {
+                _nextSpeechData = NRAIC_sendIfQueuesClear;
+                _speechQueueType = 2;
+            };
         };
     };
 
@@ -817,10 +824,16 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                 };
             };
 
-            if (_speechFromMainQueue) then {
-                NRAIC_queue deleteAt 0;
-            } else {
-                NRAIC_lowPriorityQueue deleteAt 0;
+            switch (_speechQueueType) do {
+                case 0: {
+                    NRAIC_queue deleteAt 0;
+                };
+                case 1: {
+                    NRAIC_lowPriorityQueue deleteAt 0;
+                };
+                case 2: {
+                    NRAIC_sendIfQueuesClear resize 0;
+                };
             };
         };
     };
