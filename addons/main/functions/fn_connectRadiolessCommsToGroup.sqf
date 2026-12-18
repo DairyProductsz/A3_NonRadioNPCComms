@@ -207,6 +207,8 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
     private _units = units NRAIC_currentGroup;
     private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
+    private _clientRadioStateChanged = _clientHasRadio isNotEqualTo NRAIC_clientPreviouslyHadRadio;
+
     {        
         private _handleVehicleSpeaker = _x getVariable ["handleVehicleSpeaker", false];
         if (_handleVehicleSpeaker) then {
@@ -214,7 +216,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         };
 
         private _unitInVehicle = (vehicle _x) isNotEqualTo _x;
-        if (_unitInVehicle && (_handleVehicleSpeaker || (_clientHasRadio isNotEqualTo NRAIC_clientPreviouslyHadRadio))) then {
+        if (_unitInVehicle && (_handleVehicleSpeaker || _clientRadioStateChanged)) then {
             private _speaker = speaker _x;
             private _speakerChanged = _speaker isNotEqualTo "novoice"; // Incase another script changes speaker
             if (!_clientHasRadio) then {
@@ -270,7 +272,12 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         _groupId = groupId _x;
 
         private _currentBehaviour = combatBehaviour _x;
-        private _prevBehaviour = _x getVariable ["_prevBehaviour", "AWARE"];
+        private _prevBehaviour = _x getVariable ["_prevBehaviour", ""];
+        if (_clientRadioStateChanged) then {
+            _prevBehaviour = _currentBehaviour;
+            _x setVariable ["_prevBehaviour", _prevBehaviour];
+        };
+
         if (_currentBehaviour isNotEqualTo _prevBehaviour) then {
             _x setVariable ["_prevBehaviour", _currentBehaviour];
             switch (_currentBehaviour) do {
@@ -293,7 +300,12 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         };
 
         private _currentCombatMode = unitCombatMode _x;
-        private _prevCombatMode = _x getVariable ["_prevCombatMode", "YELLOW"];
+        private _prevCombatMode = _x getVariable ["_prevCombatMode", ""];
+        if (_clientRadioStateChanged) then {
+            _prevCombatMode = _currentCombatMode;
+            _x setVariable ["_prevCombatMode", _prevCombatMode];
+        };
+
         if (_currentCombatMode isNotEqualTo _prevCombatMode) then {
             _x setVariable ["_prevCombatMode", _currentCombatMode];
 
@@ -377,6 +389,11 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _currentCommand = currentCommand _x;
         private _prevCommand = _x getVariable ["_prevCommand", ""];
+        if (_clientRadioStateChanged) then {
+            _prevCommand = _currentCommand;
+            _x setVariable ["_prevCommand", _prevCommand];
+        };
+
         if (_currentCommand isNotEqualTo _prevCommand) then {
             _x setVariable ["_prevCommand", _currentCommand];
             switch (_currentCommand) do {
@@ -445,6 +462,11 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _currentAssignedTarget = assignedTarget _x;
         private _prevAssignedTarget = _x getVariable ["_prevAssignedTarget", objNull];
+        if (_clientRadioStateChanged) then {
+            _prevAssignedTarget = _currentAssignedTarget;
+            _x setVariable ["_prevAssignedTarget", _prevAssignedTarget];
+        };
+
         if (_currentAssignedTarget isNotEqualTo _prevAssignedTarget) then {
             _x setVariable ["_prevAssignedTarget", _currentAssignedTarget];
             if (_currentAssignedTarget isNotEqualTo objNull) then {
@@ -454,8 +476,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     } forEach _units;
 
     {
-        private _combatBehaviourCount = count _x;
-        if (_combatBehaviourCount > 0) then {
+        if (_x isNotEqualTo []) then {
             private _combatBehaviourText = [_x] call NRAIC_fnc_formatOrderTextPrefix;
             private _directSayConfig = "";
             switch (_forEachIndex) do {
@@ -483,8 +504,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     } forEach _combatBehaviours;
 
     {
-        private _combatModeCount = count _x;
-        if (_combatModeCount > 0) then {
+        if (_x isNotEqualTo []) then {
             private _combatModeText = [_x] call NRAIC_fnc_formatOrderTextPrefix;
             private _directSayConfig = "";
             switch (_forEachIndex) do {
@@ -504,8 +524,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     } forEach _combatModesFire;
 
     {
-        private _combatModeCount = count _x;
-        if (_combatModeCount > 0) then {
+        if (_x isNotEqualTo []) then {
             private _combatModeText = [_x] call NRAIC_fnc_formatOrderTextPrefix;
             private _directSayConfig = "";
             switch (_forEachIndex) do {
@@ -524,8 +543,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         };
     } forEach _combatModesEngage;
 
-    private _engagingCount = count _engaging;
-    if (_engagingCount > 0) then {
+    if (_engaging isNotEqualTo []) then {
         if (_leader isEqualTo player) then { // "Engage" order only comes from player manually
             private _engageOrderText = [_engaging] call NRAIC_fnc_formatOrderTextPrefix;
             _engageOrderText = _engageOrderText + " - Engage";
@@ -634,8 +652,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
             [_acknowledgingUnit, false, "_DIRECTSAY", "SentConfirmSuppress", 1] call NRAIC_fnc_subtitle;
         };
     } else {
-        private _assignedTargetsCount = count _assignedTargets;
-        if (_assignedTargetsCount > 0) then {
+        if (_assignedTargets isNotEqualTo []) then {
             private _assignedTargetsText = [_assignedTargets] call NRAIC_fnc_formatOrderTextPrefix;
             private _assignedTarget = assignedTarget (_assignedTargets select 0);
             private _targetDisplayName = [configOf _assignedTarget] call BIS_fnc_displayName;
@@ -742,14 +759,12 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     };
 
     // Speech queue
-    private _queueSize = count NRAIC_queue;
     private _nextSpeechData = objNull;
     private _speechFromMainQueue = true;
-    if (_queueSize > 0) then {
+    if (NRAIC_queue isNotEqualTo []) then {
         _nextSpeechData = NRAIC_queue select 0
     } else {
-        _queueSize = count NRAIC_lowPriorityQueue;
-        if (_queueSize > 0) then {
+        if (NRAIC_lowPriorityQueue isNotEqualTo []) then {
             _nextSpeechData = NRAIC_lowPriorityQueue select 0;
             _speechFromMainQueue = false;
         };
@@ -759,7 +774,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
         private _speakTime = _nextSpeechData select 0;
         if (time >= _speakTime) then {
             private _unit = _nextSpeechData select 1;
-            if (alive _unit) then {
+            if (alive _unit && !_clientRadioStateChanged) then {
                 private _playerSpeaking = _unit isEqualTo player;
                 private _highlight = (_nextSpeechData select 2) || _playerSpeaking;
                 private _message = _nextSpeechData select 3;
