@@ -209,32 +209,13 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     NRAIC_events pushBack [_x, "GetInMan", _EH_getIn];
     NRAIC_events pushBack [_x, "GetOutMan", _EH_getOut];
 
-    private _unitVehicle = vehicle _x;
-    private _unitInVehicle = _unitVehicle isNotEqualTo _x;
+    private _vehicle = vehicle _x;
+    private _unitInVehicle = _vehicle isNotEqualTo _x;
     if (_unitInVehicle) then {
-        [_x, "", _unitVehicle, ""] call _getInEvent;
+        [_x, "", _vehicle, ""] call _getInEvent;
     };
 
-    private _currentBehaviour = combatBehaviour _x;
-    _x setVariable ["prevBehaviour", _currentBehaviour];
-
-    private _currentCombatMode = unitCombatMode _x;
-    _x setVariable ["prevCombatMode", _currentCombatMode];
-
-    private _currentCommand = currentCommand _x;
-    _x setVariable ["prevCommand", _currentCommand];
-
-    private _currentAssignedTarget = assignedTarget _x;
-    _x setVariable ["prevAssignedTarget", _currentAssignedTarget];
-
-    private _currentInjured = (damage _x) >= INJURED_CALLOUT;
-    _x setVariable ["prevInjured", _currentInjured];
-    
-    _x setVariable ["prevVehicleMoveCommand", ""];
-    _x setVariable ["prevVehicleTargetCommand", objNull];
-    _x setVariable ["prevVehicleFuel", 1];
-
-    _x setVariable ["handleVehicleSpeaker", false];
+    [_x] call NRAIC_fnc_resetCommVariables;
 } forEach units NRAIC_currentGroup;
 
 // Main loop
@@ -250,6 +231,10 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     private _clientRadioStateChanged = _clientHasRadio isNotEqualTo NRAIC_clientPreviouslyHadRadio;
 
     {
+        if (_clientRadioStateChanged) then {
+            [_x] call NRAIC_fnc_resetCommVariables;
+        };
+
         private _handleVehicleSpeaker = _x getVariable ["handleVehicleSpeaker", false];
         if (_handleVehicleSpeaker) then {
             _x setVariable ["handleVehicleSpeaker", false];
@@ -266,11 +251,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                 
                 if (_moveInfo isEqualTo "DirectByComander") then {
                     private _currentVehicleMoveCommand = _vehicleMoveInfo select 1;
-                    if (_clientRadioStateChanged) then {
-                        _prevVehicleMoveCommand = _currentVehicleMoveCommand;
-                        _x setVariable ["prevVehicleMoveCommand", _prevVehicleMoveCommand];
-                    };
-
                     if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
                         _x setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
 
@@ -287,11 +267,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                     };
                 } else {
                     private _currentVehicleMoveCommand = _moveInfo;
-                    if (_clientRadioStateChanged) then {
-                        _prevVehicleMoveCommand = _currentVehicleMoveCommand;
-                        _x setVariable ["prevVehicleMoveCommand", _prevVehicleMoveCommand];
-                    };
-
                     if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
                         _x setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
 
@@ -313,11 +288,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
                 private _currentVehicleTargetCommand = getAttackTarget _vehicle;
                 private _prevVehicleTargetCommand = _x getVariable ["prevVehicleTargetCommand", objNull];
-                if (_clientRadioStateChanged) then {
-                    _prevVehicleTargetCommand = _currentVehicleTargetCommand;
-                    _x setVariable ["prevVehicleTargetCommand", _prevVehicleTargetCommand];
-                };
-
                 if (_currentVehicleTargetCommand isNotEqualTo _prevVehicleTargetCommand) then {
                     _x setVariable ["prevVehicleTargetCommand", _currentVehicleTargetCommand];
 
@@ -331,12 +301,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
                 };
 
                 private _currentVehicleFuel = fuel _vehicle;
-                private _prevVehicleFuel = _x getVariable ["prevVehicleFuel", objNull];
-                if (_clientRadioStateChanged) then {
-                    _prevVehicleFuel = _currentVehicleFuel;
-                    _x setVariable ["prevVehicleFuel", _prevVehicleFuel];
-                };
-
+                private _prevVehicleFuel = _x getVariable ["prevVehicleFuel", 1];
                 if (_currentVehicleFuel isNotEqualTo _prevVehicleFuel) then {
                     _x setVariable ["prevVehicleFuel", _currentVehicleFuel];
 
@@ -419,11 +384,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _currentBehaviour = combatBehaviour _x;
         private _prevBehaviour = _x getVariable ["prevBehaviour", ""];
-        if (_clientRadioStateChanged) then {
-            _prevBehaviour = _currentBehaviour;
-            _x setVariable ["prevBehaviour", _prevBehaviour];
-        };
-
         if (_currentBehaviour isNotEqualTo _prevBehaviour) then {
             _x setVariable ["prevBehaviour", _currentBehaviour];
             switch (_currentBehaviour) do {
@@ -447,11 +407,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _currentCombatMode = unitCombatMode _x;
         private _prevCombatMode = _x getVariable ["prevCombatMode", ""];
-        if (_clientRadioStateChanged) then {
-            _prevCombatMode = _currentCombatMode;
-            _x setVariable ["prevCombatMode", _prevCombatMode];
-        };
-
         if (_currentCombatMode isNotEqualTo _prevCombatMode) then {
             _x setVariable ["prevCombatMode", _currentCombatMode];
 
@@ -535,11 +490,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _currentCommand = currentCommand _x;
         private _prevCommand = _x getVariable ["prevCommand", ""];
-        if (_clientRadioStateChanged) then {
-            _prevCommand = _currentCommand;
-            _x setVariable ["prevCommand", _prevCommand];
-        };
-
         if (_currentCommand isNotEqualTo _prevCommand) then {
             _x setVariable ["prevCommand", _currentCommand];
             switch (_currentCommand) do {
@@ -608,11 +558,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
         private _currentAssignedTarget = assignedTarget _x;
         private _prevAssignedTarget = _x getVariable ["prevAssignedTarget", objNull];
-        if (_clientRadioStateChanged) then {
-            _prevAssignedTarget = _currentAssignedTarget;
-            _x setVariable ["prevAssignedTarget", _prevAssignedTarget];
-        };
-
         if (_currentAssignedTarget isNotEqualTo _prevAssignedTarget) then {
             _x setVariable ["prevAssignedTarget", _currentAssignedTarget];
             if (_currentAssignedTarget isNotEqualTo objNull) then {

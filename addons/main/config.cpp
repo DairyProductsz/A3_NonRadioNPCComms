@@ -21,6 +21,7 @@ class CfgFunctions {
 			class formatOrderTextPrefix {};
 			class getDistanceDirectionText {};
 			class queueSpeech {};
+			class resetCommVariables {};
             class init {
                 postInit = 1;
             };

@@ -22,14 +22,14 @@ NRAIC_spottedHistory = [];
 NRAIC_nextContactReportUpdate = -1;
 
 NRAIC_replyReadyWhenDone = ["MOVE", "HEAL SOLDIER", "HEAL SELF", "REPAIR VEHICLE", "REFUEL", "REARM", "SUPPORT", "GET IN", "GET OUT"];
-NRAIC_prevFormation = "";
+NRAIC_prevFormation = nil;
 
 NRAIC_queue = [];
 NRAIC_lowPriorityQueue = [];
 NRAIC_sendIfQueuesClear = [];
 NRAIC_nextAllowedSpeech = -1;
 
-NRAIC_clientPreviouslyHadRadio = false;
+NRAIC_clientPreviouslyHadRadio = nil;
 
 call NRAIC_fnc_connectToGroup;
 
