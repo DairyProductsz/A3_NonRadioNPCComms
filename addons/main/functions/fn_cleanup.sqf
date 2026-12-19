@@ -1,3 +1,19 @@
+/*
+	Author: DairyProductsz
+
+	Description:
+		Set object variables to nil, reset public variables, and disconnect all event handlers.
+
+	Parameter(s):
+		None.
+
+	Returns:
+		TRUE - Successful execution.
+
+    Examples:
+		call NRAIC_fnc_cleanup;
+*/
+
 NRAIC_queue resize 0;
 NRAIC_lowPriorityQueue resize 0;
 NRAIC_sendIfQueuesClear resize 0;
@@ -45,3 +61,5 @@ NRAIC_currentGroup = objNull;
 } forEach NRAIC_spottedHistory;
 
 NRAIC_spottedHistory resize 0;
+
+true;

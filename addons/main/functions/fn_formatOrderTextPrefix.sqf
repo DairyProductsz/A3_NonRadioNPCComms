@@ -1,3 +1,24 @@
+/*
+	Author: DairyProductsz
+
+	Description:
+		Calculates the prefix for subtitles that specify who the order is directed to, replicating vanilla subtitles.
+
+	Parameter(s):
+		0: ARRAY - Group of units that the prefix references. Presumably, this is a list of units that were given an order.
+
+	Returns:
+		STRING - The resulting prefix.
+
+    Examples:
+        // Creating a move order message.
+        private _arrayOfUnits = [_unit2, _unit3, _unit4, _unit6];
+		private _text = [_arrayOfUnits] call NRAIC_fnc_formatOrderTextPrefix;
+        // _text is now "2..4, 6 "
+        _text = _text + " - Move";
+        // final text is "2..4, 6 - Move"
+*/
+
 params["_orderedUnits"];
 
 private _count = count _orderedUnits;

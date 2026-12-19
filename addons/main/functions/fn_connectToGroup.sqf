@@ -1,10 +1,28 @@
+/*
+	Author: DairyProductsz
+
+	Description:
+		Connects all the communication logic to the player's current group. Subtitles will appear based on each unit's actions/commands.
+
+	Parameter(s):
+		None.
+
+	Returns:
+		TRUE - Successful execution.
+
+    Examples:
+		call NRAIC_fnc_connectToGroup;
+*/
+
+
+#define LOOP_UPDATE_RATE 0.2
 #define CONTACT_REPORT_RATE 2
 #define MAX_RANGE 50 // Consistent with max range for directSay. TODO make adjustable via CBA?
 #define LOW_FUEL_CALLOUT 0.3
 #define NO_FUEL_CALLOUT 0.1
 #define INJURED_CALLOUT 0.5
 
-params["_group"];
+private _group = group player;
 
 call NRAIC_fnc_cleanup;
 
@@ -223,7 +241,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
 
 ["itemAdd", ["NRAIC_radiolessCommsLoop", {
     if (group player isNotEqualTo NRAIC_currentGroup) then {
-        [group player] spawn NRAIC_fnc_connectToGroup;
+        call NRAIC_fnc_connectToGroup;
         continue;
     };
 
@@ -963,4 +981,6 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _EH_combatModeCh
     };
 
     NRAIC_clientPreviouslyHadRadio = _clientHasRadio;
-}, 0.2]] call BIS_fnc_loop;
+}, LOOP_UPDATE_RATE]] call BIS_fnc_loop;
+
+true;

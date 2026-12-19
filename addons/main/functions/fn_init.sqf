@@ -1,3 +1,17 @@
+/*
+	Author: DairyProductsz
+
+	Description:
+		Initialize public variables and call NRAIC_fnc_connectToGroup.
+        Called by config.cpp.
+
+	Parameter(s):
+		None.
+
+	Returns:
+		TRUE - Successful execution.
+*/
+
 ["initialize"] call BIS_fnc_loop;
 
 NRAIC_events = [];
@@ -17,4 +31,6 @@ NRAIC_nextAllowedSpeech = -1;
 
 NRAIC_clientPreviouslyHadRadio = false;
 
-[group player] spawn NRAIC_fnc_connectToGroup;
+call NRAIC_fnc_connectToGroup;
+
+true;
