@@ -16,6 +16,16 @@
 
 #define RADIO_SLOT 611
 
-private _clientHasRadio = (player getSlotItemName RADIO_SLOT) isEqualTo "";
-private _canQueueSubtitles = (NRNC_maxSubtitleRange > 0) && _clientHasRadio;
+private _clientHasRadio = (player getSlotItemName RADIO_SLOT) isNotEqualTo "";
+if (!_clientHasRadio) then {
+	private _vehicle = vehicle player;
+	private _inVehicle = _vehicle isNotEqualTo player;
+	if (_inVehicle) then {
+		private _vehicleConfig = configOf _vehicle;
+		private _enableRadio = getNumber(_vehicleConfig >> "enableRadio");
+		_clientHasRadio = _enableRadio isEqualTo 1;
+	};
+};
+
+private _canQueueSubtitles = (NRNC_maxSubtitleRange > 0) && (!_clientHasRadio);
 _canQueueSubtitles;

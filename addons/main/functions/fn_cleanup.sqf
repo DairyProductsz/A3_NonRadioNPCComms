@@ -44,6 +44,7 @@ NRNC_prevFormation = nil;
     _unit setVariable ["prevVehicleMoveCommand", nil];
     _unit setVariable ["prevVehicleTargetCommand", nil];
     _unit setVariable ["prevVehicleFuel", nil];
+    _unit setVariable ["prevVehicleManualFire", nil];
     _unit setVariable ["handleVehicleSpeaker", nil];
     _unit setVariable ["lastFriendlyFireWarning", nil];
     _unit setVariable ["lastFriendlyFireWarningUnit", nil];

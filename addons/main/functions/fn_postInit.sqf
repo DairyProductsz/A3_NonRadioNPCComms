@@ -37,6 +37,77 @@ if (isNil "NRNC_maxSubtitleRange") then {
 
 NRNC_injuredCallout = 0.5;
 
+// Handle player lines for vehicle commands
+addUserActionEventHandler ["commandLeft", "Activate", {
+	params ["_activated"];
+
+    private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
+    if (!_processCommandSpeech) exitWith {};
+
+    [player, false, [], "VehicleLeft", 0.5] call NRNC_fnc_queueSpeech;
+}];
+
+addUserActionEventHandler ["commandRight", "Activate", {
+	params ["_activated"];
+
+    private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
+    if (!_processCommandSpeech) exitWith {};
+
+    [player, false, [], "VehicleRight", 0.5] call NRNC_fnc_queueSpeech;
+}];
+
+addUserActionEventHandler ["commandForward", "Activate", {
+	params ["_activated"];
+
+    private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
+    if (!_processCommandSpeech) exitWith {};
+
+    [player, false, [], "VehicleForward", 0.5] call NRNC_fnc_queueSpeech;
+}];
+
+addUserActionEventHandler ["commandBack", "Activate", {
+	params ["_activated"];
+
+    private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
+    if (!_processCommandSpeech) exitWith {};
+
+    [player, false, [], "VehicleBackward", 0.5] call NRNC_fnc_queueSpeech;
+}];
+
+
+addUserActionEventHandler ["commandFast", "Activate", {
+	params ["_activated"];
+
+    private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
+    if (!_processCommandSpeech) exitWith {};
+
+    [player, false, [], "VehicleFaster", 0.5] call NRNC_fnc_queueSpeech;
+}];
+
+addUserActionEventHandler ["commandSlow", "Activate", {
+	params ["_activated"];
+
+    private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
+    if (!_processCommandSpeech) exitWith {};
+
+    [player, false, [], "VehicleSlower", 0.5] call NRNC_fnc_queueSpeech;
+}];
+
+addUserActionEventHandler ["fire", "Activate", {
+	params ["_activated"];
+
+    private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
+    if (!_processCommandSpeech) exitWith {};
+
+	private _vehicle = vehicle player;
+	private _weapon = _vehicle currentWeaponTurret [0];
+	private _autoFire = getNumber(configFile >> "CfgWeapons" >> _weapon >> "autoFire");
+
+	if (_autoFire isEqualTo 0) then {
+		[player, false, [], "VehicleDirectFire", 0.5] call NRNC_fnc_queueSpeech;
+	};
+}];
+
 call NRNC_fnc_connectToGroup;
 
 true;

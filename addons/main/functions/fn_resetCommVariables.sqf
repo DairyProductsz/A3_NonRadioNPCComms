@@ -25,19 +25,17 @@ if (_unitInVehicle) then {
         private _vehicleMoveInfo = vehicleMoveInfo _vehicle;
         private _moveInfo = _vehicleMoveInfo select 0;
         
-        if (_moveInfo isEqualTo "DirectByComander") then {
-            private _currentVehicleMoveCommand = _vehicleMoveInfo select 1;
-            _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
-        } else {
-            private _currentVehicleMoveCommand = _moveInfo;
-            _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
-        };
+        private _currentVehicleMoveCommand = _moveInfo;
+        _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
 
         private _currentVehicleTargetCommand = getAttackTarget _vehicle;
         _unit setVariable ["prevVehicleTargetCommand", _currentVehicleTargetCommand];
 
         private _currentVehicleFuel = fuel _vehicle;
         _unit setVariable ["prevVehicleFuel", _currentVehicleFuel];
+
+        private _currentVehicleManualFire = isManualFire _vehicle;
+        _unit setVariable ["prevVehicleManualFire", _currentVehicleManualFire];
     };
 } else {
     _unit setVariable ["prevVehicleMoveCommand", "FORMATION"];

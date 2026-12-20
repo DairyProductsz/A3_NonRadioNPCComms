@@ -248,36 +248,34 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
             private _vehicleMoveInfo = vehicleMoveInfo _vehicle;
             private _moveInfo = _vehicleMoveInfo select 0;
             private _prevVehicleMoveCommand = _unit getVariable ["prevVehicleMoveCommand", ""];
-            
-            if (_moveInfo isEqualTo "DirectByComander") then {
-                private _currentVehicleMoveCommand = _vehicleMoveInfo select 1;
-                if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
-                    _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
 
-                    if (_canQueueSubtitles) then {
-                        if (!(_currentVehicleMoveCommand in ["NONE", "ABS"])) then {
-                            private _directSayConfig = ["VehicleRight", "VehicleLeft"] select (_currentVehicleMoveCommand isEqualTo "LEFT");
-                            [_unit, false, [], _directSayConfig, 0.5] call NRNC_fnc_queueSpeech;
-                        };
+            private _currentVehicleMoveCommand = _moveInfo;
+            if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
+                _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
+
+                if (_canQueueSubtitles) then {
+                    private _driver = assignedDriver _vehicle;
+                    private _highlight = player isEqualTo (_driver);
+
+                    if (_currentVehicleMoveCommand isEqualTo "FORMATION") exitWith {
+                        [_unit, _highlight, [], "VehicleJoin", 0.5] call NRNC_fnc_queueSpeech;
                     };
-                };
-            } else {
-                private _currentVehicleMoveCommand = _moveInfo;
-                if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
-                    _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
+                    if (_currentVehicleMoveCommand isEqualTo "STOP") exitWith {
+                        [_unit, _highlight, [], "VehicleStop", 0.5] call NRNC_fnc_queueSpeech;
+                    };
+                    if ((_currentVehicleMoveCommand isEqualTo "MOVE") && (_driver isNotEqualTo objNull)) exitWith {
+                        private _expectedDestinationData = expectedDestination _unit;
+                        private _planningMode = _expectedDestinationData select 1;
+                        if (_planningMode isNotEqualTo "LEADER PLANNED") exitWith {};
 
-                    if (_canQueueSubtitles) then {
-                        switch (_currentVehicleMoveCommand) do {
-                            case "FORMATION": {
-                                [_unit, false, [], "VehicleJoin", 0.5] call NRNC_fnc_queueSpeech;
-                            };
-                            case "MOVE": {
-                                [_unit, false, [], "SentFormPosAdvance", 0.5] call NRNC_fnc_queueSpeech;
-                            };
-                            case "STOP": {
-                                [_unit, false, [], "VehicleStop", 0.5] call NRNC_fnc_queueSpeech;
-                            };
-                        };
+                        private _movingMessage = [];
+                        private _highlight = player isEqualTo _driver;
+                        private _position = _expectedDestinationData select 0;
+                        private _distanceDirectionMessage = [_unit, _position, false] call NRNC_fnc_getDistanceDirectionMessage;
+
+                        _movingMessage pushBack "- Move";
+                        _movingMessage append _distanceDirectionMessage;
+                        [_unit, _highlight, _movingMessage, "SentFormPosAdvance", 1] call NRNC_fnc_queueSpeech;
                     };
                 };
             };
@@ -288,8 +286,24 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 _unit setVariable ["prevVehicleTargetCommand", _currentVehicleTargetCommand];
 
                 if (_canQueueSubtitles) then {
-                    private _directSayConfig = ["VehicleWatchTgt", "VehicleNoTarget"] select (_currentVehicleTargetCommand isEqualTo objNull);
-                    [_unit, false, [], _directSayConfig, 0.5] call NRNC_fnc_queueSpeech;
+                    private _cancelTarget = _currentVehicleTargetCommand isEqualTo objNull;
+
+                    private _targetDisplayName = [configOf _currentVehicleTargetCommand] call BIS_fnc_displayName;
+                    if (_targetDisplayName isEqualTo "suppressTarget") exitWith {};
+
+                    private _assignedTargetsMessage = [];
+                    if (!_cancelTarget) then {
+                        private _distanceDirectionMessage = [_unit, getPos _currentVehicleTargetCommand, true] call NRNC_fnc_getDistanceDirectionMessage;
+                        _assignedTargetsMessage pushBack "Target - ";
+                        _assignedTargetsMessage pushBack _targetDisplayName;
+                        _assignedTargetsMessage append _distanceDirectionMessage;
+                    };
+
+                    private _gunner = assignedGunner _vehicle;
+                    private _highlight = player isEqualTo (_gunner);
+
+                    private _directSayConfig = ["VehicleWatchTgt", "VehicleNoTarget"] select (_cancelTarget);
+                    [_unit, _highlight, _assignedTargetsMessage, _directSayConfig, 0.5] call NRNC_fnc_queueSpeech;
                 };
             };
 
@@ -306,6 +320,20 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                             [_unit, false, [], "SentFuelCritical", 0.5] call NRNC_fnc_queueSpeech;
                         };
                     };
+                };
+            };
+
+            private _currentVehicleManualFire = isManualFire _vehicle;
+            private _prevVehicleManualFire = _unit getVariable ["prevVehicleManualFire", false];
+            if (_currentVehicleManualFire isNotEqualTo _prevVehicleManualFire) then {
+                _unit setVariable ["prevVehicleManualFire", _currentVehicleManualFire];
+
+                if (_canQueueSubtitles) then {
+                    private _gunner = assignedGunner _vehicle;
+                    private _highlight = player isEqualTo (_gunner);
+
+                    private _directSayConfig = ["VehicleCancelManualFire", "VehicleManualFire"] select (_currentVehicleManualFire);
+                    [_unit, _highlight, [], _directSayConfig, 0.5] call NRNC_fnc_queueSpeech;
                 };
             };
         };
@@ -667,7 +695,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         private _movingMessage = [];
         private _allMove = _movingCount >= ((count _units) - 1);
-        if (_allMove) then {
+        if (_allMove && (_movingCount > 1)) then {
             _movingMessage pushBack "Group "
         } else {
             _movingMessage append ([_moving] call NRNC_fnc_getOrderPrefixMessage);
@@ -882,36 +910,38 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
             private _message = _nextSpeechData select 3;
             private _directSayFallback = _nextSpeechData select 4;
 
-            private _unitInVehicle = (vehicle _unit) isNotEqualTo _unit;
-            private _forceDirectSay = _unitInVehicle || (_message isEqualTo []);
+            private _vehicle = vehicle _unit;
+            private _inVehicle = _vehicle isNotEqualTo _unit;
+            private _showSubtitle = _message isNotEqualTo [];
 
             private _finalMessage = [];
 
-            if (!_forceDirectSay) then {
-                if (!_playerSpeaking) then {
+            if (_showSubtitle) then {
+                if (_playerSpeaking) then {
+                    _finalMessage = _message joinString "";
+                } else {
                     _finalMessage pushBack groupId _unit;
                     _finalMessage pushBack ":  ";
                     _finalMessage append _message;
-                } else {
-                    _finalMessage append _message;
+                    _finalMessage = _finalMessage joinString "";
+                };
+
+                if (_playerSpeaking || (player distance _unit <= NRNC_maxSubtitleRange)) then {
+                    if (_highlight) then {
+                        _unit globalChat _finalMessage;
+                    } else {
+                        systemChat _finalMessage;
+                    };
                 };
             };
 
-            if ((_playerSpeaking || (player distance _unit <= NRNC_maxSubtitleRange)) && !_forceDirectSay) then {
-                _finalMessage = _finalMessage joinString "";
-                if (_highlight) then {
-                    _unit globalChat _finalMessage;
-                } else {
-                    systemChat _finalMessage;
-                };
-            };
-            if (_unitInVehicle) then {
+            if (_inVehicle) then {
                 private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
                 _unit setSpeaker _originalSpeaker;
                 _unit directSay _directSayFallback;
                 _unit setVariable ["handleVehicleSpeaker", true];
             } else {
-                if ((!_playerSpeaking) && _forceDirectSay) then {
+                if (!(_playerSpeaking || _showSubtitle)) then {
                     _unit directSay _directSayFallback;
                 };
             };

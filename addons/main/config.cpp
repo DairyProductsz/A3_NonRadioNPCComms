@@ -28,6 +28,7 @@ class CfgFunctions {
 			class getDistanceDirectionMessage {};
 			class queueSpeech {};
 			class resetCommVariables {};
+			class handleClientVehicleCommands {};
 		};
 	};
 };
