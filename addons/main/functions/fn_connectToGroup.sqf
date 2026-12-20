@@ -18,7 +18,6 @@
 #define CONTACT_REPORT_RATE 2
 #define LOW_FUEL_CALLOUT 0.3
 #define NO_FUEL_CALLOUT 0.1
-#define INJURED_CALLOUT 0.5
 
 
 call NRNC_fnc_cleanup;
@@ -364,7 +363,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     {
         private _unit = _x;
 
-        private _currentInjured = (damage _unit) >= INJURED_CALLOUT;
+        private _currentInjured = (damage _unit) >= NRNC_injuredCallout;
         private _prevInjured = _unit getVariable ["prevInjured", ""];
         if (_currentInjured isNotEqualTo _prevInjured) then {
             _unit setVariable ["prevInjured", _currentInjured];

@@ -14,7 +14,6 @@
     Examples:
 		[_unit] call NRNC_fnc_resetCommVariables;
 */
-#define INJURED_CALLOUT 0.5
 
 params ["_unit"];
 
@@ -56,7 +55,7 @@ _unit setVariable ["prevCommand", _currentCommand];
 private _currentAssignedTarget = assignedTarget _unit;
 _unit setVariable ["prevAssignedTarget", _currentAssignedTarget];
 
-private _currentInjured = (damage _unit) >= INJURED_CALLOUT;
+private _currentInjured = (damage _unit) >= NRNC_injuredCallout;
 _unit setVariable ["prevInjured", _currentInjured];
 
 _unit setVariable ["handleVehicleSpeaker", false];

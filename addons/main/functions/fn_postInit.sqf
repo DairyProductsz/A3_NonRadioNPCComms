@@ -35,6 +35,8 @@ if (isNil "NRNC_maxSubtitleRange") then {
 	NRNC_maxSubtitleRange = 50;
 };
 
+NRNC_injuredCallout = 0.5;
+
 call NRNC_fnc_connectToGroup;
 
 true;
