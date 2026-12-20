@@ -10,7 +10,7 @@
         2: BOOLEAN - Whether or not to only report direction.
 
 	Returns:
-		STRING - The resulting distance and direction text.
+		ARRAY - The resulting distance and direction message.
 
     Examples:
         // Creating a contact report message.
@@ -22,17 +22,19 @@
 
 params ["_unit", "_position", "_directionOnly"];
 
-private _distanceText = "";
-private _directionText = "";
+private _distanceDirectionMessage = [];
 
 private _distance = (round ((_unit distance _position) / 100)) * 100;
 private _veryFarReportAsGrid = _distance > 1500;
 if (!_directionOnly && _distance > 0 && (!_veryFarReportAsGrid)) then {
-    _distanceText = " - " + (str _distance) + "m";
+    _distanceDirectionMessage pushBack " - ";
+    _distanceDirectionMessage pushBack _distance;
+    _distanceDirectionMessage pushBack "m";
 } else {
     if (_veryFarReportAsGrid) then {
         private _grid = mapGridPosition _position;
-        _distanceText = " - Grid: " + _grid;
+        _distanceDirectionMessage pushBack " - Grid: ";
+        _distanceDirectionMessage pushBack _grid;
     };
 };
 
@@ -41,43 +43,42 @@ if (!_veryFarReportAsGrid) then {
 
     if (_distance > 200) then {
         if (_azimuth <= 22.5 || _azimuth > 337.5) exitWith {
-            _directionText = " - North";
+            _distanceDirectionMessage pushBack " - North";
         };
         if (_azimuth > 22.5 && _azimuth <= 67.5) exitWith {
-            _directionText = " - North-east";
+            _distanceDirectionMessage pushBack " - North-east";
         };
         if (_azimuth > 67.5 && _azimuth <= 112.5) exitWith {
-            _directionText = " - East";
+            _distanceDirectionMessage pushBack " - East";
         };
         if (_azimuth > 112.5 && _azimuth <= 157.5) exitWith {
-            _directionText = " - South-east";
+            _distanceDirectionMessage pushBack " - South-east";
         };
         if (_azimuth > 157.5 && _azimuth <= 202.5) exitWith {
-            _directionText = " - South";
+            _distanceDirectionMessage pushBack " - South";
         };
         if (_azimuth > 202.5 && _azimuth <= 247.5) exitWith {
-            _directionText = " - South-west";
+            _distanceDirectionMessage pushBack " - South-west";
         };
         if (_azimuth > 247.5 && _azimuth <= 292.5) exitWith {
-            _directionText = " - West";
+            _distanceDirectionMessage pushBack " - West";
         };
-        _directionText = " - North-west";
+        _distanceDirectionMessage pushBack " - North-west";
     } else {
         private _formationAzimuth = formationDirection _unit;
         private _azimuthDiff = (_azimuth - _formationAzimuth + 360) % 360;
 
         if (_azimuthDiff <= 45 || _azimuthDiff > 315) exitWith {
-            _directionText = " - Front";
+            _distanceDirectionMessage pushBack " - Front";
         };
         if (_azimuthDiff > 45 && _azimuthDiff <= 135) exitWith {
-            _directionText = " - Right";
+            _distanceDirectionMessage pushBack " - Right";
         };
         if (_azimuthDiff > 135 && _azimuthDiff <= 225) exitWith {
-            _directionText = " - Back";
+            _distanceDirectionMessage pushBack " - Back";
         };
-        _directionText = " - Left";
+        _distanceDirectionMessage pushBack " - Left";
     };
 };
 
-private _distanceDirectionText = _distanceText + _directionText;
-_distanceDirectionText;
+_distanceDirectionMessage;

@@ -28,36 +28,40 @@ NRAIC_prevFormation = nil;
 ["itemRemove", ["NRAIC_radiolessCommsLoop"]] call BIS_fnc_loop;
 
 { // Cleanup any vehicle speaker handling
-    private _speaker = speaker _x;
-    if (_x isEqualTo "novoice") then {
-        private _originalSpeaker = _x getVariable ["originalSpeaker", "novoice"];
-        _x setSpeaker _originalSpeaker;
+    private _unit = _x;
+
+    private _speaker = speaker _unit;
+    if (_unit isEqualTo "novoice") then {
+        private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
+        _unit setSpeaker _originalSpeaker;
     };
 
-    _x setVariable ["prevBehaviour", nil];
-    _x setVariable ["prevCombatMode", nil];
-    _x setVariable ["prevCommand", nil];
-    _x setVariable ["prevAssignedTarget", nil];
-    _x setVariable ["prevInjured", nil];
-    _x setVariable ["prevVehicleMoveCommand", nil];
-    _x setVariable ["prevVehicleTargetCommand", nil];
-    _x setVariable ["prevVehicleFuel", nil];
-    _x setVariable ["handleVehicleSpeaker", nil];
-    _x setVariable ["lastFriendlyFireWarning", nil];
-    _x setVariable ["lastFriendlyFireWarningUnit", nil];
-    _x setVariable ["originalSpeaker", nil];
+    _unit setVariable ["prevBehaviour", nil];
+    _unit setVariable ["prevCombatMode", nil];
+    _unit setVariable ["prevCommand", nil];
+    _unit setVariable ["prevAssignedTarget", nil];
+    _unit setVariable ["prevInjured", nil];
+    _unit setVariable ["prevVehicleMoveCommand", nil];
+    _unit setVariable ["prevVehicleTargetCommand", nil];
+    _unit setVariable ["prevVehicleFuel", nil];
+    _unit setVariable ["handleVehicleSpeaker", nil];
+    _unit setVariable ["lastFriendlyFireWarning", nil];
+    _unit setVariable ["lastFriendlyFireWarningUnit", nil];
+    _unit setVariable ["originalSpeaker", nil];
 } forEach (units NRAIC_currentGroup);
 NRAIC_currentGroup = objNull;
 
 {
-    _object = _x select 0;
-    _EHType = _x select 1;
-    _EHIndex = _x select 2;
-    _object removeEventHandler [_EHType, _EHIndex];
+    private _handlerData = _x;
+    private _handlerObject = _handlerData select 0;
+    private _handlerType = _handlerData select 1;
+    private _handlerIndex = _handlerData select 2;
+    _handlerObject removeEventHandler [_handlerType, _handlerIndex];
 } forEach NRAIC_events;
 
 {
-    _x setVariable ["spotted", nil];
+    private _target = _x;
+    _target setVariable ["spotted", nil];
 } forEach NRAIC_spottedHistory;
 NRAIC_spottedHistory resize 0;
 
