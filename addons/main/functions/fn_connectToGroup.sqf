@@ -356,7 +356,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
     private _gettingIn = [];
     private _gettingOut = [];
     private _stopping = [];
-    private _suppressOrder = [false, objNull];
+    private _suppressing = [];
 
     private _assignedTargets = [];
 
@@ -543,9 +543,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                     _stopping pushBack _unit;
                 };
                 case "Suppress": {
-                    if (!(_suppressOrder select 0)) then {
-                        _suppressOrder = [true, _unit];
-                    };
+                    _suppressing pushBack _unit;
                 };
                 case "ACTION": {
                     _actions pushBack _unit;
@@ -738,22 +736,23 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         };
     };
 
-    if (_suppressOrder select 0) then {
-        private _acknowledgingUnit = _suppressOrder select 1;
-        private _highlight = _acknowledgingUnit isEqualTo player;
-
+    if (_suppressing isNotEqualTo []) then {
+        private _highlight = player in _suppressing;
         [_leader, _highlight, ["Suppressive fire"], "SentCmdSuppress", 1] call NRAIC_fnc_queueSpeech;
 
+        private _acknowledgingUnit = _suppressing select 0;
         if (alive _acknowledgingUnit) then {
             [_acknowledgingUnit, false, [], "SentConfirmSuppress", 1] call NRAIC_fnc_queueSpeech;
         };
-    } else {
-        if (_assignedTargets isEqualTo []) exitWith {};
+    };
 
-        private _assignedTargetsMessage = [_assignedTargets] call NRAIC_fnc_formatOrderTextPrefix;
+    if (_assignedTargets isNotEqualTo []) then {
         private _assignedTarget = assignedTarget (_assignedTargets select 0);
         private _targetDisplayName = [configOf _assignedTarget] call BIS_fnc_displayName;
 
+        if (_targetDisplayName isEqualTo "suppressTarget") exitWith {};
+
+        private _assignedTargetsMessage = [_assignedTargets] call NRAIC_fnc_formatOrderTextPrefix;
         private _leaderInCombat = behaviour _leader isEqualTo "COMBAT";
 
         private _middleText = "- Target - ";
