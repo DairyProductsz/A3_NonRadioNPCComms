@@ -20,7 +20,7 @@
         private _groupId = groupId _subordinate;
         private _highlight = _subordinate isEqualTo player;
         private _message =  [_groupId, " - Patch yourself up"];
-        [_leader, _highlight, _message, "SentCmdHealSelf", 2] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _message, "SentCmdHealSelf", 2] call NRNC_fnc_queueSpeech;
 */
 
 #define ONLY_SEND_IMMEDIATELY ["SentThrowingGrenade", "SentThrowingSmoke"]
@@ -28,17 +28,17 @@
 
 params ["_unit", "_forceHighlight", "_message", "_directSayFallback", "_speakingTime"];
 private _groupId = groupId _unit;
-private _speechData = [NRAIC_nextAllowedSpeech, _unit, _forceHighlight, _message, _directSayFallback];
+private _speechData = [NRNC_nextAllowedSpeech, _unit, _forceHighlight, _message, _directSayFallback];
 
 if (_directSayFallback in ONLY_SEND_IMMEDIATELY) then {
-    NRAIC_sendIfQueuesClear = _speechData;
+    NRNC_sendIfQueuesClear = _speechData;
 } else {
     if (_directSayFallback in LOW_PRIORITY) then {
-        NRAIC_lowPriorityQueue pushBack _speechData;
+        NRNC_lowPriorityQueue pushBack _speechData;
     } else {
-        NRAIC_queue pushBack _speechData;
+        NRNC_queue pushBack _speechData;
     };
 };
-NRAIC_nextAllowedSpeech = time + _speakingTime;
+NRNC_nextAllowedSpeech = time + _speakingTime;
 
 true;

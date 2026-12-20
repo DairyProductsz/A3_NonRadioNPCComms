@@ -11,7 +11,7 @@
 		TRUE - Successful execution.
 
     Examples:
-		call NRAIC_fnc_connectToGroup;
+		call NRNC_fnc_connectToGroup;
 */
 
 #define LOOP_UPDATE_RATE 0.2
@@ -21,16 +21,16 @@
 #define INJURED_CALLOUT 0.5
 
 
-call NRAIC_fnc_cleanup;
+call NRNC_fnc_cleanup;
 
-NRAIC_currentGroup = group player;
-NRAIC_prevFormation = formation NRAIC_currentGroup;
-NRAIC_prevCanQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+NRNC_currentGroup = group player;
+NRNC_prevFormation = formation NRNC_currentGroup;
+NRNC_prevCanQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
 
-private _handlerUnitLeft = NRAIC_currentGroup addEventHandler ["UnitLeft", {
+private _handlerUnitLeft = NRNC_currentGroup addEventHandler ["UnitLeft", {
     params ["_group", "_oldUnit"];
 
-    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+    private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
     private _leader = leader _group;
 
     if (_canQueueSubtitles && !alive _oldUnit) then {
@@ -58,7 +58,7 @@ private _handlerUnitLeft = NRAIC_currentGroup addEventHandler ["UnitLeft", {
         } forEach (units _group);
 
         private _message = [_oldUnitGroupId, " - KIA"];
-        [_reportingUnit, false, _message, "SentUnitKilled", 1] call NRAIC_fnc_queueSpeech;
+        [_reportingUnit, false, _message, "SentUnitKilled", 1] call NRNC_fnc_queueSpeech;
     };
     
     {
@@ -69,59 +69,59 @@ private _handlerUnitLeft = NRAIC_currentGroup addEventHandler ["UnitLeft", {
             private _handlerIndex = _handlerData select 2;
             _handlerObject removeEventHandler [_handlerType, _handlerIndex];
         };
-    } forEach NRAIC_events;
+    } forEach NRNC_events;
 }];
-NRAIC_events pushBack [NRAIC_currentGroup, "UnitLeft", _handlerUnitLeft];
+NRNC_events pushBack [NRNC_currentGroup, "UnitLeft", _handlerUnitLeft];
 
-private _handlerLeaderChanged = NRAIC_currentGroup addEventHandler ["LeaderChanged", {
+private _handlerLeaderChanged = NRNC_currentGroup addEventHandler ["LeaderChanged", {
     params ["_group", "_newLeader"];
 
-    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+    private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
 
     if (_canQueueSubtitles && (alive _newLeader) && (count (units _group) > 1)) then {
         private _newLeaderGroupId = groupId _newLeader;
         private _message = [_newLeaderGroupId, " - Taking command"];
-        [_newLeader, false, _message, "SentIsLeader", 2] call NRAIC_fnc_queueSpeech;
+        [_newLeader, false, _message, "SentIsLeader", 2] call NRNC_fnc_queueSpeech;
     };
 }];
-NRAIC_events pushBack [NRAIC_currentGroup, "LeaderChanged", _handlerLeaderChanged];
+NRNC_events pushBack [NRNC_currentGroup, "LeaderChanged", _handlerLeaderChanged];
 
-private _handlerEnemyDetected = NRAIC_currentGroup addEventHandler ["EnemyDetected", {
+private _handlerEnemyDetected = NRNC_currentGroup addEventHandler ["EnemyDetected", {
     params ["_group", "_newTarget"];
 
-    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+    private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
 
     if (_canQueueSubtitles && (count (units _group) > 1) && !(_newTarget getVariable ["spotted", false])) then {
         _newTarget setVariable ["spotted", true];
-        NRAIC_newContactReport pushBack _newTarget;
-        NRAIC_spottedHistory pushBack _newTarget;
+        NRNC_newContactReport pushBack _newTarget;
+        NRNC_spottedHistory pushBack _newTarget;
 
         _newTarget addEventHandler ["Killed", {
             params ["_unit", "_killer", "_instigator", "_useEffects", "_shot", "_real"];
             _unit setVariable ["spotted", false];
 
-            private _spottedHistoryIndex = NRAIC_spottedHistory find _unit;
+            private _spottedHistoryIndex = NRNC_spottedHistory find _unit;
             if (_spottedHistoryIndex isNotEqualTo -1) then {
-                NRAIC_spottedHistory deleteAt _spottedHistoryIndex;
+                NRNC_spottedHistory deleteAt _spottedHistoryIndex;
             };
         }];
     };
 }];
-NRAIC_events pushBack [NRAIC_currentGroup, "EnemyDetected", _handlerEnemyDetected];
+NRNC_events pushBack [NRNC_currentGroup, "EnemyDetected", _handlerEnemyDetected];
 
 // Not the same as direct combat mode commands. This usually only changes when NPC leader calls out "contact" or "area clear"
-private _handlerCombatModeChanged = NRAIC_currentGroup addEventHandler ["CombatModeChanged", {
+private _handlerCombatModeChanged = NRNC_currentGroup addEventHandler ["CombatModeChanged", {
     params ["_group", "_newMode"];
 
-    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+    private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
 
     if (_canQueueSubtitles && (count (units _group) > 1)) then {
         private _leader = leader _group;
         private _speech = ["SentClear", "SentContact"] select (_newMode isEqualTo "COMBAT");
-        [_leader, false, [], _speech, 0.5] call NRAIC_fnc_queueSpeech;
+        [_leader, false, [], _speech, 0.5] call NRNC_fnc_queueSpeech;
     };
 }];
-NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatModeChanged];
+NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatModeChanged];
 
 // Per unit inits
 {
@@ -132,14 +132,14 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         if (_unit isNotEqualTo player && _unit isNotEqualTo _instigator) then {
             private _instigatorGroup = group _instigator;
 
-            if ((NRAIC_currentGroup isEqualTo _instigatorGroup) && _damage > 0.05) then {
+            if ((NRNC_currentGroup isEqualTo _instigatorGroup) && _damage > 0.05) then {
                 // There is a cooldown for warnings from a specific unit and for friendly fire warnings in general
                 private _lastFriendlyFireWarningUnit = time - (_unit getVariable ["lastFriendlyFireWarningUnit", -10]);
                 private _lastFriendlyFireWarning = time - (_instigator getVariable ["lastFriendlyFireWarning", -10]);
                 if (_lastFriendlyFireWarningUnit > 1.5 && _lastFriendlyFireWarning > 5) then {
-                    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+                    private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
 
-                    private _leader = leader NRAIC_currentGroup;
+                    private _leader = leader NRNC_currentGroup;
                     private _instigatorGroupId = groupId _instigator;
                     private _highlight = _instigator isEqualTo player;
 
@@ -150,41 +150,41 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                         if (_canQueueSubtitles) then {
                             private _messageEnd = [" - Cease fire", " - Hold fire"] select (behaviour _unit isEqualTo "COMBAT");
                             private _message = [_instigatorGroupId, _messageEnd];
-                            [_unit, _highlight, _message, "SentCeaseFire", 2] call NRAIC_fnc_queueSpeech;
+                            [_unit, _highlight, _message, "SentCeaseFire", 2] call NRNC_fnc_queueSpeech;
                         };
                     } else { // If subordinate killed, leader warns hold fire
                         if (_canQueueSubtitles && alive _leader && _leader isNotEqualTo player) then {
                             _instigator setVariable ["lastFriendlyFireWarning", time];
                             private _messageEnd = [" - Cease fire", " - Hold fire"] select (behaviour _leader isEqualTo "COMBAT");
                             private _message = [_instigatorGroupId, _messageEnd];
-                            [_leader, _highlight, _message, "SentCeaseFire", 2] call NRAIC_fnc_queueSpeech;
+                            [_leader, _highlight, _message, "SentCeaseFire", 2] call NRNC_fnc_queueSpeech;
                         };
                     };
                 };
             };
         };
     }];
-    NRAIC_events pushBack [_unit, "Hit", _handlerUnitHit];
+    NRNC_events pushBack [_unit, "Hit", _handlerUnitHit];
 
     private _handlerUnitFiring = _unit addEventHandler ["Fired", {
         params ["_unit", "_weapon", "_muzzle", "_mode", "_ammo", "_magazine", "_projectile", "_gunner"];
-        private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+        private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
 
         if (_canQueueSubtitles && (behaviour _unit isEqualTo "COMBAT") && (_weapon isEqualTo "Throw")) then {
             if ("grenade" in (toLowerANSI _ammo)) then {
-                [_unit, false, ["Frag out"], "SentThrowingGrenade", 0.6] call NRAIC_fnc_queueSpeech;
+                [_unit, false, ["Frag out"], "SentThrowingGrenade", 0.6] call NRNC_fnc_queueSpeech;
             } else {
                 if ("smoke" in (toLowerANSI _ammo)) then {
-                    [_unit, false, ["Smoke out"], "SentThrowingSmoke", 0.6] call NRAIC_fnc_queueSpeech;
+                    [_unit, false, ["Smoke out"], "SentThrowingSmoke", 0.6] call NRNC_fnc_queueSpeech;
                 };
             };
         };
     }];
-    NRAIC_events pushBack [_unit, "Fired", _handlerUnitFiring];
+    NRNC_events pushBack [_unit, "Fired", _handlerUnitFiring];
 
     private _getInEvent = {
         params ["_unit", "_role", "_vehicle", "_turret"];
-        private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+        private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
         if (_canQueueSubtitles) then {
             _unit setVariable ["originalSpeaker", speaker _unit];
             _unit setSpeaker "novoice";
@@ -203,8 +203,8 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
     private _handlerGetIn = _unit addEventHandler ["GetInMan", _getInEvent];
     private _handlerGetOut = _unit addEventHandler ["GetOutMan", _getOutEvent];
-    NRAIC_events pushBack [_unit, "GetInMan", _handlerGetIn];
-    NRAIC_events pushBack [_unit, "GetOutMan", _handlerGetOut];
+    NRNC_events pushBack [_unit, "GetInMan", _handlerGetIn];
+    NRNC_events pushBack [_unit, "GetOutMan", _handlerGetOut];
 
     private _vehicle = vehicle _unit;
     private _unitInVehicle = _vehicle isNotEqualTo _unit;
@@ -212,26 +212,26 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         [_unit, "", _vehicle, ""] call _getInEvent;
     };
 
-    [_unit] call NRAIC_fnc_resetCommVariables;
-} forEach units NRAIC_currentGroup;
+    [_unit] call NRNC_fnc_resetCommVariables;
+} forEach units NRNC_currentGroup;
 
 // Main loop
 
-["itemAdd", ["NRAIC_radiolessCommsLoop", {
-    if ((group player) isNotEqualTo NRAIC_currentGroup) then {
-        call NRAIC_fnc_connectToGroup;
+["itemAdd", ["NRNC_radiolessCommsLoop", {
+    if ((group player) isNotEqualTo NRNC_currentGroup) then {
+        call NRNC_fnc_connectToGroup;
         continue;
     };
 
-    private _units = units NRAIC_currentGroup;
-    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
-    private _canQueueSubtitlesChanged = _canQueueSubtitles isNotEqualTo NRAIC_prevCanQueueSubtitles;
+    private _units = units NRNC_currentGroup;
+    private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
+    private _canQueueSubtitlesChanged = _canQueueSubtitles isNotEqualTo NRNC_prevCanQueueSubtitles;
 
     {
         private _unit = _x;
 
         if (_canQueueSubtitlesChanged) then {
-            [_unit] call NRAIC_fnc_resetCommVariables;
+            [_unit] call NRNC_fnc_resetCommVariables;
         };
 
         private _handleVehicleSpeaker = _unit getVariable ["handleVehicleSpeaker", false];
@@ -258,7 +258,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                     if (_canQueueSubtitles) then {
                         if (!(_currentVehicleMoveCommand in ["NONE", "ABS"])) then {
                             private _directSayConfig = ["VehicleRight", "VehicleLeft"] select (_currentVehicleMoveCommand isEqualTo "LEFT");
-                            [_unit, false, [], _directSayConfig, 0.5] call NRAIC_fnc_queueSpeech;
+                            [_unit, false, [], _directSayConfig, 0.5] call NRNC_fnc_queueSpeech;
                         };
                     };
                 };
@@ -270,13 +270,13 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                     if (_canQueueSubtitles) then {
                         switch (_currentVehicleMoveCommand) do {
                             case "FORMATION": {
-                                [_unit, false, [], "VehicleJoin", 0.5] call NRAIC_fnc_queueSpeech;
+                                [_unit, false, [], "VehicleJoin", 0.5] call NRNC_fnc_queueSpeech;
                             };
                             case "MOVE": {
-                                [_unit, false, [], "SentFormPosAdvance", 0.5] call NRAIC_fnc_queueSpeech;
+                                [_unit, false, [], "SentFormPosAdvance", 0.5] call NRNC_fnc_queueSpeech;
                             };
                             case "STOP": {
-                                [_unit, false, [], "VehicleStop", 0.5] call NRAIC_fnc_queueSpeech;
+                                [_unit, false, [], "VehicleStop", 0.5] call NRNC_fnc_queueSpeech;
                             };
                         };
                     };
@@ -290,7 +290,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
                 if (_canQueueSubtitles) then {
                     private _directSayConfig = ["VehicleWatchTgt", "VehicleNoTarget"] select (_currentVehicleTargetCommand isEqualTo objNull);
-                    [_unit, false, [], _directSayConfig, 0.5] call NRAIC_fnc_queueSpeech;
+                    [_unit, false, [], _directSayConfig, 0.5] call NRNC_fnc_queueSpeech;
                 };
             };
 
@@ -301,10 +301,10 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
                 if (_canQueueSubtitles) then {
                     if ((_prevVehicleFuel >= LOW_FUEL_CALLOUT) && (_currentVehicleFuel < LOW_FUEL_CALLOUT)) then {
-                        [_unit, false, [], "SentFuelLow", 0.5] call NRAIC_fnc_queueSpeech;
+                        [_unit, false, [], "SentFuelLow", 0.5] call NRNC_fnc_queueSpeech;
                     } else {
                         if ((_prevVehicleFuel >= NO_FUEL_CALLOUT) && (_currentVehicleFuel < NO_FUEL_CALLOUT)) then {
-                            [_unit, false, [], "SentFuelCritical", 0.5] call NRAIC_fnc_queueSpeech;
+                            [_unit, false, [], "SentFuelCritical", 0.5] call NRNC_fnc_queueSpeech;
                         };
                     };
                 };
@@ -331,7 +331,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
     } forEach _units;
 
     if (!_canQueueSubtitles) then {
-        NRAIC_prevCanQueueSubtitles = _canQueueSubtitles;
+        NRNC_prevCanQueueSubtitles = _canQueueSubtitles;
         continue;
     };
 
@@ -359,7 +359,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
     private _assignedTargets = [];
 
-    private _leader = leader NRAIC_currentGroup;
+    private _leader = leader NRNC_currentGroup;
 
     {
         private _unit = _x;
@@ -369,7 +369,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         if (_currentInjured isNotEqualTo _prevInjured) then {
             _unit setVariable ["prevInjured", _currentInjured];
             if (_currentInjured) then {
-                [_unit, false, [], "SentHealthCritical", 0.5] call NRAIC_fnc_queueSpeech;
+                [_unit, false, [], "SentHealthCritical", 0.5] call NRNC_fnc_queueSpeech;
             };
         };
 
@@ -500,37 +500,37 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                 case "HEAL SOLDIER": {
                     private _highlight = _unit isEqualTo player;
                     private _message = [_groupId, " - Heal"];
-                    [_leader, _highlight, _message, "SentCmdHealSomeone", 2] call NRAIC_fnc_queueSpeech;
-                    [_unit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+                    [_leader, _highlight, _message, "SentCmdHealSomeone", 2] call NRNC_fnc_queueSpeech;
+                    [_unit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
                 };
                 case "HEAL SELF": {
                     private _highlight = _unit isEqualTo player;
                     private _message = [_groupId, " - Patch yourself up"];
-                    [_leader, _highlight, _message, "SentCmdHealSelf", 2] call NRAIC_fnc_queueSpeech;
-                    [_unit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+                    [_leader, _highlight, _message, "SentCmdHealSelf", 2] call NRNC_fnc_queueSpeech;
+                    [_unit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
                 };
                 case "REPAIR VEHICLE": {
                     private _highlight = _unit isEqualTo player;
                     private _message = [_groupId, " - Repair"];
-                    [_leader, _highlight, _message, "SentCmdRepair", 2] call NRAIC_fnc_queueSpeech;
-                    [_unit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+                    [_leader, _highlight, _message, "SentCmdRepair", 2] call NRNC_fnc_queueSpeech;
+                    [_unit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
                 };
                 case "REFUEL": {
                     private _highlight = _unit isEqualTo player;
                     private _message = [_groupId, " - Refuel vehicle"];
-                    [_leader, _highlight, _message, "SentCmdRefuel", 2] call NRAIC_fnc_queueSpeech;
-                    [_unit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+                    [_leader, _highlight, _message, "SentCmdRefuel", 2] call NRNC_fnc_queueSpeech;
+                    [_unit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
                 };
                 case "REARM": {
                     private _highlight = _unit isEqualTo player;
                     private _message = [_groupId, " - Rearm"];
-                    [_leader, _highlight, _message, "SentCmdRearm", 1] call NRAIC_fnc_queueSpeech;
-                    [_unit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+                    [_leader, _highlight, _message, "SentCmdRearm", 1] call NRNC_fnc_queueSpeech;
+                    [_unit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
                 };
                 case "SUPPORT": {
                     private _highlight = _unit isEqualTo player;
                     private _message = [_groupId, " - Get support"];
-                    [_leader, _highlight, _message, "SentCmdSupport", 1] call NRAIC_fnc_queueSpeech;
+                    [_leader, _highlight, _message, "SentCmdSupport", 1] call NRNC_fnc_queueSpeech;
                 };
                 case "GET IN": {
                     _gettingIn pushBack _unit;
@@ -548,8 +548,8 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                     _actions pushBack _unit;
                 };
                 case "": {
-                    if (_prevCommand in NRAIC_replyReadyWhenDone) then {
-                        [_unit, false, [], "SentCommandCompleted", 0.5] call NRAIC_fnc_queueSpeech;
+                    if (_prevCommand in NRNC_replyReadyWhenDone) then {
+                        [_unit, false, [], "SentCommandCompleted", 0.5] call NRNC_fnc_queueSpeech;
                     };
                 };
             };
@@ -569,7 +569,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         private _combatBehaviour = _x;
         if (_combatBehaviour isEqualTo []) then { continue };
 
-        private _combatBehaviourMessage = [_combatBehaviour] call NRAIC_fnc_formatOrderTextPrefix;
+        private _combatBehaviourMessage = [_combatBehaviour] call NRNC_fnc_formatOrderTextPrefix;
         private _directSayConfig = "";
         switch (_forEachIndex) do {
             case 0: {
@@ -591,7 +591,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         };
 
         private _highlight = player in _combatBehaviour;
-        [_leader, _highlight, _combatBehaviourMessage, _directSayConfig, 1] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _combatBehaviourMessage, _directSayConfig, 1] call NRNC_fnc_queueSpeech;
     } forEach _combatBehaviours;
 
     {
@@ -600,14 +600,14 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
         private _holdFire = _forEachIndex isEqualTo 0;
 
-        private _combatModeMessage = [_combatModeFire] call NRAIC_fnc_formatOrderTextPrefix;
+        private _combatModeMessage = [_combatModeFire] call NRNC_fnc_formatOrderTextPrefix;
         private _order = ["- Open fire", "- Hold fire"] select (_holdFire);
         _combatModeMessage pushBack _order;
 
         private _directSayConfig = ["SentOpenFire", "SentHoldFire"] select (_holdFire);
 
         private _highlight = player in _combatModeFire;
-        [_leader, _highlight,  _combatModeMessage, _directSayConfig, 2] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight,  _combatModeMessage, _directSayConfig, 2] call NRNC_fnc_queueSpeech;
     } forEach _combatModesFire;
 
     {
@@ -616,46 +616,46 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
         private _disengage = _forEachIndex isEqualTo 0;
 
-        private _combatModeMessage = [_combatModeEngage] call NRAIC_fnc_formatOrderTextPrefix;
+        private _combatModeMessage = [_combatModeEngage] call NRNC_fnc_formatOrderTextPrefix;
         private _order = ["- Free to engage", "- Disengage"] select (_disengage);
         _combatModeMessage pushBack _order;
 
         private _directSayConfig = ["SentLooseFormation", "SentKeepFormation"] select (_disengage);
 
         private _highlight = player in _combatModeEngage;
-        [_leader, _highlight, _combatModeMessage, _directSayConfig, 2] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _combatModeMessage, _directSayConfig, 2] call NRNC_fnc_queueSpeech;
     } forEach _combatModesEngage;
 
     if (_engaging isNotEqualTo []) then {
         if (_leader isEqualTo player) then { // "Engage" order only comes from player manually
-            private _engageOrderMessage = [_engaging] call NRAIC_fnc_formatOrderTextPrefix;
+            private _engageOrderMessage = [_engaging] call NRNC_fnc_formatOrderTextPrefix;
             _engageOrderMessage pushBack " - Engage";
 
-            [_leader, true, _engageOrderMessage, "SentEngageNoTarget", 1] call NRAIC_fnc_queueSpeech;
+            [_leader, true, _engageOrderMessage, "SentEngageNoTarget", 1] call NRNC_fnc_queueSpeech;
         };
 
         private _acknowledgingUnit = _engaging select 0;
         private _assignedTarget = assignedTarget _acknowledgingUnit;
 
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, [], "SentNotifyAttack", 1] call NRAIC_fnc_queueSpeech;
+            [_acknowledgingUnit, false, [], "SentNotifyAttack", 1] call NRNC_fnc_queueSpeech;
         };
 
-        if (_assignedTarget in NRAIC_newContactReport) then {
-            NRAIC_newContactReport resize 0;
+        if (_assignedTarget in NRNC_newContactReport) then {
+            NRNC_newContactReport resize 0;
         };
     };
 
     if (_hiding isNotEqualTo []) then {
-        private _hidingMessage = [_hiding] call NRAIC_fnc_formatOrderTextPrefix;
+        private _hidingMessage = [_hiding] call NRNC_fnc_formatOrderTextPrefix;
         _hidingMessage pushBack "- Take cover";
 
         private _highlight = player in _hiding;
-        [_leader, _highlight, _hidingMessage, "SentCmdHide", 1] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _hidingMessage, "SentCmdHide", 1] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _hiding select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
         };
     };
 
@@ -671,77 +671,77 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         if (_allMove) then {
             _movingMessage pushBack "Group "
         } else {
-            _movingMessage append ([_moving] call NRAIC_fnc_formatOrderTextPrefix);
+            _movingMessage append ([_moving] call NRNC_fnc_formatOrderTextPrefix);
         };
 
         private _highlight = ((!_allMove) && (player in _moving));
         private _position = _expectedDestinationData select 0;
-        private _distanceDirectionMessage = [_leader, _position, false] call NRAIC_fnc_getDistanceDirectionText;
+        private _distanceDirectionMessage = [_leader, _position, false] call NRNC_fnc_getDistanceDirectionText;
 
         _movingMessage pushBack "- Move";
         _movingMessage append _distanceDirectionMessage;
-        [_leader, _highlight, _movingMessage, "SentFormPosAdvance", 1] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _movingMessage, "SentFormPosAdvance", 1] call NRNC_fnc_queueSpeech;
     };
 
     if (_gettingIn isNotEqualTo []) then {
-        private _gettingInMessage = [_gettingIn] call NRAIC_fnc_formatOrderTextPrefix;
+        private _gettingInMessage = [_gettingIn] call NRNC_fnc_formatOrderTextPrefix;
         _gettingInMessage pushBack "- Get in";
 
         private _highlight = player in _gettingIn;
-        [_leader, _highlight, _gettingInMessage, "SentCmdGetIn", 1] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _gettingInMessage, "SentCmdGetIn", 1] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _gettingIn select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
         };
     };
 
     if (_gettingOut isNotEqualTo []) then {
-        private _gettingOutMessage = [_gettingOut] call NRAIC_fnc_formatOrderTextPrefix;
+        private _gettingOutMessage = [_gettingOut] call NRNC_fnc_formatOrderTextPrefix;
         _gettingOutMessage pushBack "- Dismount";
 
         private _highlight = player in _gettingOut;
-        [_leader, _highlight, _gettingOutMessage, "SentCmdGetOut", 1] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _gettingOutMessage, "SentCmdGetOut", 1] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _gettingOut select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
         };
     };
 
     if (_stopping isNotEqualTo []) then {
-        private _stoppingMessage = [_stopping] call NRAIC_fnc_formatOrderTextPrefix;
+        private _stoppingMessage = [_stopping] call NRNC_fnc_formatOrderTextPrefix;
         _stoppingMessage pushBack "- Stop";
 
         private _highlight = player in _stopping;
-        [_leader, _highlight, _stoppingMessage, "SentCmdStop", 1] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _stoppingMessage, "SentCmdStop", 1] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _stopping select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
         };
     };
 
     if (_actions isNotEqualTo []) then {
-        private _actionsMessage = [_actions] call NRAIC_fnc_formatOrderTextPrefix;
+        private _actionsMessage = [_actions] call NRNC_fnc_formatOrderTextPrefix;
         _actionsMessage pushBack "- Action";
 
         private _highlight = player in _actions;
-        [_leader, _highlight, _actionsMessage, "SentCmdAction", 1] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _actionsMessage, "SentCmdAction", 1] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _actions select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRAIC_fnc_queueSpeech;
+            [_acknowledgingUnit, false, [], "SentConfirmOther", 0.5] call NRNC_fnc_queueSpeech;
         };
     };
 
     if (_suppressing isNotEqualTo []) then {
         private _highlight = player in _suppressing;
-        [_leader, _highlight, ["Suppressive fire"], "SentCmdSuppress", 1] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, ["Suppressive fire"], "SentCmdSuppress", 1] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _suppressing select 0;
         if (alive _acknowledgingUnit) then {
-            [_acknowledgingUnit, false, [], "SentConfirmSuppress", 1] call NRAIC_fnc_queueSpeech;
+            [_acknowledgingUnit, false, [], "SentConfirmSuppress", 1] call NRNC_fnc_queueSpeech;
         };
     };
 
@@ -751,7 +751,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
         if (_targetDisplayName isEqualTo "suppressTarget") exitWith {};
 
-        private _assignedTargetsMessage = [_assignedTargets] call NRAIC_fnc_formatOrderTextPrefix;
+        private _assignedTargetsMessage = [_assignedTargets] call NRNC_fnc_formatOrderTextPrefix;
         private _leaderInCombat = behaviour _leader isEqualTo "COMBAT";
 
         private _middleText = "- Target - ";
@@ -759,21 +759,21 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
             _middleText = "- Engage - ";
         };
 
-        private _distanceDirectionMessage = [_leader, getPos _assignedTarget, true] call NRAIC_fnc_getDistanceDirectionText;
+        private _distanceDirectionMessage = [_leader, getPos _assignedTarget, true] call NRNC_fnc_getDistanceDirectionText;
         _assignedTargetsMessage pushBack _middleText;
         _assignedTargetsMessage pushBack _targetDisplayName;
         _assignedTargetsMessage append _distanceDirectionMessage;
         
         private _highlight = player in _assignedTargets;
-        [_leader, _highlight, _assignedTargetsMessage, "SentWatchTgt", 3] call NRAIC_fnc_queueSpeech;
+        [_leader, _highlight, _assignedTargetsMessage, "SentWatchTgt", 3] call NRNC_fnc_queueSpeech;
 
-        if (_assignedTarget in NRAIC_newContactReport) then {
-            NRAIC_newContactReport resize 0;
+        if (_assignedTarget in NRNC_newContactReport) then {
+            NRNC_newContactReport resize 0;
         };
     };
 
-    private _currentFormation = formation NRAIC_currentGroup;
-    if (_currentFormation isNotEqualTo NRAIC_prevFormation) then {
+    private _currentFormation = formation NRNC_currentGroup;
+    if (_currentFormation isNotEqualTo NRNC_prevFormation) then {
         private _directSayConfig = "SentForm";
         switch (_currentFormation) do {
             case "COLUMN": {
@@ -805,14 +805,14 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
             };
         };
 
-        [_leader, false, [], _directSayConfig, 1] call NRAIC_fnc_queueSpeech;
+        [_leader, false, [], _directSayConfig, 1] call NRNC_fnc_queueSpeech;
 
-        NRAIC_prevFormation = _currentFormation;
+        NRNC_prevFormation = _currentFormation;
     };
 
-    private _newContactReportCount = count NRAIC_newContactReport;
-    if ((_newContactReportCount > 0) && (time >= NRAIC_nextContactReportUpdate)) then {
-        private _target = NRAIC_newContactReport select 0;
+    private _newContactReportCount = count NRNC_newContactReport;
+    if ((_newContactReportCount > 0) && (time >= NRNC_nextContactReportUpdate)) then {
+        private _target = NRNC_newContactReport select 0;
         private _targetDisplayName = "infantry";
         private _isInfantryTarget = _target isKindOf "Man";
 
@@ -842,31 +842,31 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
             };
         } forEach _units;
 
-        private _distanceDirectionMessage = [_reportingUnit, getPos _target, false] call NRAIC_fnc_getDistanceDirectionText;
+        private _distanceDirectionMessage = [_reportingUnit, getPos _target, false] call NRNC_fnc_getDistanceDirectionText;
         private _contactMessage = ["Contact - "];
         _contactMessage pushBack _targetDisplayName;
         _contactMessage append _distanceDirectionMessage;
 
-        [_reportingUnit, false, _contactMessage, "SentEnemyContact", 2] call NRAIC_fnc_queueSpeech;
-        NRAIC_newContactReport deleteAt 0;
+        [_reportingUnit, false, _contactMessage, "SentEnemyContact", 2] call NRNC_fnc_queueSpeech;
+        NRNC_newContactReport deleteAt 0;
 
-        NRAIC_nextContactReportUpdate = time + CONTACT_REPORT_RATE;
+        NRNC_nextContactReportUpdate = time + CONTACT_REPORT_RATE;
     };
 
     // Speech queue
     private _nextSpeechData = objNull;
     private _speechQueueType = 0; // 0 = main, 1 = low priority, 2 = only send if previous queues clear
-    if (NRAIC_queue isNotEqualTo []) then {
-        _nextSpeechData = NRAIC_queue select 0;
-        NRAIC_sendIfQueuesClear resize 0;
+    if (NRNC_queue isNotEqualTo []) then {
+        _nextSpeechData = NRNC_queue select 0;
+        NRNC_sendIfQueuesClear resize 0;
     } else {
-        if (NRAIC_lowPriorityQueue isNotEqualTo []) then {
-            _nextSpeechData = NRAIC_lowPriorityQueue select 0;
+        if (NRNC_lowPriorityQueue isNotEqualTo []) then {
+            _nextSpeechData = NRNC_lowPriorityQueue select 0;
             _speechQueueType = 1;
-            NRAIC_sendIfQueuesClear resize 0;
+            NRNC_sendIfQueuesClear resize 0;
         } else {
-            if (NRAIC_sendIfQueuesClear isNotEqualTo []) then {
-                _nextSpeechData = NRAIC_sendIfQueuesClear;
+            if (NRNC_sendIfQueuesClear isNotEqualTo []) then {
+                _nextSpeechData = NRNC_sendIfQueuesClear;
                 _speechQueueType = 2;
             };
         };
@@ -898,7 +898,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                 };
             };
 
-            if ((_playerSpeaking || (player distance _unit <= NRAIC_maxSubtitleRange)) && !_forceDirectSay) then {
+            if ((_playerSpeaking || (player distance _unit <= NRNC_maxSubtitleRange)) && !_forceDirectSay) then {
                 _finalMessage = _finalMessage joinString "";
                 if (_highlight) then {
                     _unit globalChat _finalMessage;
@@ -920,18 +920,18 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
         switch (_speechQueueType) do {
             case 0: {
-                NRAIC_queue deleteAt 0;
+                NRNC_queue deleteAt 0;
             };
             case 1: {
-                NRAIC_lowPriorityQueue deleteAt 0;
+                NRNC_lowPriorityQueue deleteAt 0;
             };
             case 2: {
-                NRAIC_sendIfQueuesClear resize 0;
+                NRNC_sendIfQueuesClear resize 0;
             };
         };
     };
 
-    NRAIC_prevCanQueueSubtitles = _canQueueSubtitles;
+    NRNC_prevCanQueueSubtitles = _canQueueSubtitles;
 }, LOOP_UPDATE_RATE]] call BIS_fnc_loop;
 
 true;

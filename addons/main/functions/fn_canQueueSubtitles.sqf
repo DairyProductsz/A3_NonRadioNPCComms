@@ -11,11 +11,11 @@
 		BOOLEAN - True if subtitles should be queued, false otherwise.
 
     Examples:
-		private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+		private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
 */
 
 #define RADIO_SLOT 611
 
 private _clientHasRadio = (player getSlotItemName RADIO_SLOT) isEqualTo "";
-private _canQueueSubtitles = (NRAIC_maxSubtitleRange > 0) && _clientHasRadio;
+private _canQueueSubtitles = (NRNC_maxSubtitleRange > 0) && _clientHasRadio;
 _canQueueSubtitles;

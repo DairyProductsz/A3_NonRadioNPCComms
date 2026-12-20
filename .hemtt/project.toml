@@ -1,11 +1,11 @@
-name = "Non-Radio AI Comms"
+name = "Non-Radio NPC Comms"
 author = "DairyProductsz"
-prefix = "nraic"
+prefix = "nrnc"
 mainprefix = "z"
 
 [version]
 major = 0
-minor = 8
+minor = 9
 patch = 0
 build = 0
 

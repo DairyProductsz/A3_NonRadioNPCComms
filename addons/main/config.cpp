@@ -1,8 +1,8 @@
 class CfgPatches {
 	class main {
-		name = "Non-Radio AI Comms";
+		name = "Non-Radio NPC Comms";
 		author = "DairyProductsz";
-		url = "https://github.com/DairyProductsz/A3_NonRadioAIComms";
+		url = "https://github.com/DairyProductsz/A3_NonRadioNPCComms";
 
 		requiredVersion = 2.22;
 		requiredAddons[] = {};
@@ -12,8 +12,8 @@ class CfgPatches {
 };
 
 class CfgFunctions {
-	class NRAIC {
-		file = "\z\nraic\addons\main\functions";
+	class NRNC {
+		file = "\z\nrnc\addons\main\functions";
 		class functions {
 			class preInit {
                 preInit = 1;

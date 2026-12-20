@@ -12,7 +12,7 @@
 		TRUE - Successful execution.
 
     Examples:
-		[_unit] call NRAIC_fnc_resetCommVariables;
+		[_unit] call NRNC_fnc_resetCommVariables;
 */
 #define INJURED_CALLOUT 0.5
 

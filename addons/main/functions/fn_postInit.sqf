@@ -2,7 +2,7 @@
 	Author: DairyProductsz
 
 	Description:
-		Initialize public variables and call NRAIC_fnc_connectToGroup.
+		Initialize public variables and call NRNC_fnc_connectToGroup.
         Called by config.cpp.
 
 	Parameter(s):
@@ -14,27 +14,27 @@
 
 ["initialize"] call BIS_fnc_loop;
 
-NRAIC_events = [];
-NRAIC_currentGroup = objNull;
+NRNC_events = [];
+NRNC_currentGroup = objNull;
 
-NRAIC_newContactReport = [];
-NRAIC_spottedHistory = [];
-NRAIC_nextContactReportUpdate = -1;
+NRNC_newContactReport = [];
+NRNC_spottedHistory = [];
+NRNC_nextContactReportUpdate = -1;
 
-NRAIC_replyReadyWhenDone = ["MOVE", "HEAL SOLDIER", "HEAL SELF", "REPAIR VEHICLE", "REFUEL", "REARM", "SUPPORT", "GET IN", "GET OUT"];
-NRAIC_prevFormation = nil;
+NRNC_replyReadyWhenDone = ["MOVE", "HEAL SOLDIER", "HEAL SELF", "REPAIR VEHICLE", "REFUEL", "REARM", "SUPPORT", "GET IN", "GET OUT"];
+NRNC_prevFormation = nil;
 
-NRAIC_queue = [];
-NRAIC_lowPriorityQueue = [];
-NRAIC_sendIfQueuesClear = [];
-NRAIC_nextAllowedSpeech = -1;
+NRNC_queue = [];
+NRNC_lowPriorityQueue = [];
+NRNC_sendIfQueuesClear = [];
+NRNC_nextAllowedSpeech = -1;
 
-NRAIC_prevCanQueueSubtitles = nil;
+NRNC_prevCanQueueSubtitles = nil;
 
-if (isNil "NRAIC_maxSubtitleRange") then {
-	NRAIC_maxSubtitleRange = 50;
+if (isNil "NRNC_maxSubtitleRange") then {
+	NRNC_maxSubtitleRange = 50;
 };
 
-call NRAIC_fnc_connectToGroup;
+call NRNC_fnc_connectToGroup;
 
 true;
