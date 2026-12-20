@@ -16,7 +16,6 @@
 
 #define LOOP_UPDATE_RATE 0.2
 #define CONTACT_REPORT_RATE 2
-#define MAX_RANGE 50 // Consistent with max range for directSay. TODO make adjustable via CBA?
 #define LOW_FUEL_CALLOUT 0.3
 #define NO_FUEL_CALLOUT 0.1
 #define INJURED_CALLOUT 0.5
@@ -26,15 +25,15 @@ call NRAIC_fnc_cleanup;
 
 NRAIC_currentGroup = group player;
 NRAIC_prevFormation = formation NRAIC_currentGroup;
-NRAIC_clientPreviouslyHadRadio = call NRAIC_fnc_clientHasRadio;
+NRAIC_prevCanQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
 
 private _handlerUnitLeft = NRAIC_currentGroup addEventHandler ["UnitLeft", {
     params ["_group", "_oldUnit"];
 
-    private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
+    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
     private _leader = leader _group;
 
-    if (!_clientHasRadio && !alive _oldUnit) then {
+    if (_canQueueSubtitles && !alive _oldUnit) then {
         private _oldUnitGroupId = groupId _oldUnit;
 
         private _reportingUnit = _leader;
@@ -77,9 +76,9 @@ NRAIC_events pushBack [NRAIC_currentGroup, "UnitLeft", _handlerUnitLeft];
 private _handlerLeaderChanged = NRAIC_currentGroup addEventHandler ["LeaderChanged", {
     params ["_group", "_newLeader"];
 
-    private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
+    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
 
-    if (!_clientHasRadio && (alive _newLeader) && (count (units _group) > 1)) then {
+    if (_canQueueSubtitles && (alive _newLeader) && (count (units _group) > 1)) then {
         private _newLeaderGroupId = groupId _newLeader;
         private _message = [_newLeaderGroupId, " - Taking command"];
         [_newLeader, false, _message, "SentIsLeader", 2] call NRAIC_fnc_queueSpeech;
@@ -90,9 +89,9 @@ NRAIC_events pushBack [NRAIC_currentGroup, "LeaderChanged", _handlerLeaderChange
 private _handlerEnemyDetected = NRAIC_currentGroup addEventHandler ["EnemyDetected", {
     params ["_group", "_newTarget"];
 
-    private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
+    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
 
-    if (!_clientHasRadio && (count (units _group) > 1) && !(_newTarget getVariable ["spotted", false])) then {
+    if (_canQueueSubtitles && (count (units _group) > 1) && !(_newTarget getVariable ["spotted", false])) then {
         _newTarget setVariable ["spotted", true];
         NRAIC_newContactReport pushBack _newTarget;
         NRAIC_spottedHistory pushBack _newTarget;
@@ -114,9 +113,9 @@ NRAIC_events pushBack [NRAIC_currentGroup, "EnemyDetected", _handlerEnemyDetecte
 private _handlerCombatModeChanged = NRAIC_currentGroup addEventHandler ["CombatModeChanged", {
     params ["_group", "_newMode"];
 
-    private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
+    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
 
-    if (!_clientHasRadio && (count (units _group) > 1)) then {
+    if (_canQueueSubtitles && (count (units _group) > 1)) then {
         private _leader = leader _group;
         private _speech = ["SentClear", "SentContact"] select (_newMode isEqualTo "COMBAT");
         [_leader, false, [], _speech, 0.5] call NRAIC_fnc_queueSpeech;
@@ -138,7 +137,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                 private _lastFriendlyFireWarningUnit = time - (_unit getVariable ["lastFriendlyFireWarningUnit", -10]);
                 private _lastFriendlyFireWarning = time - (_instigator getVariable ["lastFriendlyFireWarning", -10]);
                 if (_lastFriendlyFireWarningUnit > 1.5 && _lastFriendlyFireWarning > 5) then {
-                    private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
+                    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
 
                     private _leader = leader NRAIC_currentGroup;
                     private _instigatorGroupId = groupId _instigator;
@@ -148,13 +147,13 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                         _instigator setVariable ["lastFriendlyFireWarning", time];
                         _unit setVariable ["lastFriendlyFireWarningUnit", time];
 
-                        if (!_clientHasRadio) then {
+                        if (_canQueueSubtitles) then {
                             private _messageEnd = [" - Cease fire", " - Hold fire"] select (behaviour _unit isEqualTo "COMBAT");
                             private _message = [_instigatorGroupId, _messageEnd];
                             [_unit, _highlight, _message, "SentCeaseFire", 2] call NRAIC_fnc_queueSpeech;
                         };
                     } else { // If subordinate killed, leader warns hold fire
-                        if (alive _leader && _leader isNotEqualTo player && !_clientHasRadio) then {
+                        if (_canQueueSubtitles && alive _leader && _leader isNotEqualTo player) then {
                             _instigator setVariable ["lastFriendlyFireWarning", time];
                             private _messageEnd = [" - Cease fire", " - Hold fire"] select (behaviour _leader isEqualTo "COMBAT");
                             private _message = [_instigatorGroupId, _messageEnd];
@@ -169,9 +168,9 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
     private _handlerUnitFiring = _unit addEventHandler ["Fired", {
         params ["_unit", "_weapon", "_muzzle", "_mode", "_ammo", "_magazine", "_projectile", "_gunner"];
-        private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
+        private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
 
-        if (!_clientHasRadio && (behaviour _unit isEqualTo "COMBAT") && (_weapon isEqualTo "Throw")) then {
+        if (_canQueueSubtitles && (behaviour _unit isEqualTo "COMBAT") && (_weapon isEqualTo "Throw")) then {
             if ("grenade" in (toLowerANSI _ammo)) then {
                 [_unit, false, ["Frag out"], "SentThrowingGrenade", 0.6] call NRAIC_fnc_queueSpeech;
             } else {
@@ -185,8 +184,8 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
 
     private _getInEvent = {
         params ["_unit", "_role", "_vehicle", "_turret"];
-        private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
-        if (!_clientHasRadio) then {
+        private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+        if (_canQueueSubtitles) then {
             _unit setVariable ["originalSpeaker", speaker _unit];
             _unit setSpeaker "novoice";
         };
@@ -225,13 +224,13 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
     };
 
     private _units = units NRAIC_currentGroup;
-    private _clientHasRadio = call NRAIC_fnc_clientHasRadio;
-    private _clientRadioStateChanged = _clientHasRadio isNotEqualTo NRAIC_clientPreviouslyHadRadio;
+    private _canQueueSubtitles = call NRAIC_fnc_canQueueSubtitles;
+    private _canQueueSubtitlesChanged = _canQueueSubtitles isNotEqualTo NRAIC_prevCanQueueSubtitles;
 
     {
         private _unit = _x;
 
-        if (_clientRadioStateChanged) then {
+        if (_canQueueSubtitlesChanged) then {
             [_unit] call NRAIC_fnc_resetCommVariables;
         };
 
@@ -256,7 +255,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                 if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
                     _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
 
-                    if (!_clientHasRadio) then {
+                    if (_canQueueSubtitles) then {
                         if (!(_currentVehicleMoveCommand in ["NONE", "ABS"])) then {
                             private _directSayConfig = ["VehicleRight", "VehicleLeft"] select (_currentVehicleMoveCommand isEqualTo "LEFT");
                             [_unit, false, [], _directSayConfig, 0.5] call NRAIC_fnc_queueSpeech;
@@ -268,7 +267,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                 if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
                     _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
 
-                    if (!_clientHasRadio) then {
+                    if (_canQueueSubtitles) then {
                         switch (_currentVehicleMoveCommand) do {
                             case "FORMATION": {
                                 [_unit, false, [], "VehicleJoin", 0.5] call NRAIC_fnc_queueSpeech;
@@ -289,7 +288,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
             if (_currentVehicleTargetCommand isNotEqualTo _prevVehicleTargetCommand) then {
                 _unit setVariable ["prevVehicleTargetCommand", _currentVehicleTargetCommand];
 
-                if (!_clientHasRadio) then {
+                if (_canQueueSubtitles) then {
                     private _directSayConfig = ["VehicleWatchTgt", "VehicleNoTarget"] select (_currentVehicleTargetCommand isEqualTo objNull);
                     [_unit, false, [], _directSayConfig, 0.5] call NRAIC_fnc_queueSpeech;
                 };
@@ -300,7 +299,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
             if (_currentVehicleFuel isNotEqualTo _prevVehicleFuel) then {
                 _unit setVariable ["prevVehicleFuel", _currentVehicleFuel];
 
-                if (!_clientHasRadio) then {
+                if (_canQueueSubtitles) then {
                     if ((_prevVehicleFuel >= LOW_FUEL_CALLOUT) && (_currentVehicleFuel < LOW_FUEL_CALLOUT)) then {
                         [_unit, false, [], "SentFuelLow", 0.5] call NRAIC_fnc_queueSpeech;
                     } else {
@@ -312,10 +311,10 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
             };
         };
 
-        if (_handleVehicleSpeaker || _clientRadioStateChanged) then {
+        if (_handleVehicleSpeaker || _canQueueSubtitlesChanged) then {
             private _speaker = speaker _unit;
             private _speakerChanged = _speaker isNotEqualTo "novoice"; // Incase another script changes speaker
-            if (!_clientHasRadio) then {
+            if (_canQueueSubtitles) then {
                 if (_speakerChanged) then {
                     _unit setVariable ["originalSpeaker", _speaker];
                 };
@@ -331,8 +330,8 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         };
     } forEach _units;
 
-    if (_clientHasRadio) then {
-        NRAIC_clientPreviouslyHadRadio = _clientHasRadio;
+    if (!_canQueueSubtitles) then {
+        NRAIC_prevCanQueueSubtitles = _canQueueSubtitles;
         continue;
     };
 
@@ -878,7 +877,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         if (time < _speakTime) exitWith {};
 
         private _unit = _nextSpeechData select 1;
-        if (alive _unit && !_clientRadioStateChanged) then {
+        if (alive _unit && !_canQueueSubtitlesChanged) then {
             private _playerSpeaking = _unit isEqualTo player;
             private _highlight = (_nextSpeechData select 2) || _playerSpeaking;
             private _message = _nextSpeechData select 3;
@@ -899,7 +898,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
                 };
             };
 
-            if ((_playerSpeaking || (player distance _unit < MAX_RANGE)) && !_forceDirectSay) then {
+            if ((_playerSpeaking || (player distance _unit <= NRAIC_maxSubtitleRange)) && !_forceDirectSay) then {
                 _finalMessage = _finalMessage joinString "";
                 if (_highlight) then {
                     _unit globalChat _finalMessage;
@@ -932,7 +931,7 @@ NRAIC_events pushBack [NRAIC_currentGroup, "CombatModeChanged", _handlerCombatMo
         };
     };
 
-    NRAIC_clientPreviouslyHadRadio = _clientHasRadio;
+    NRAIC_prevCanQueueSubtitles = _canQueueSubtitles;
 }, LOOP_UPDATE_RATE]] call BIS_fnc_loop;
 
 true;

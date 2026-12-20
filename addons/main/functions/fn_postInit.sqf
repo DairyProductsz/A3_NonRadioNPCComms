@@ -29,7 +29,11 @@ NRAIC_lowPriorityQueue = [];
 NRAIC_sendIfQueuesClear = [];
 NRAIC_nextAllowedSpeech = -1;
 
-NRAIC_clientPreviouslyHadRadio = nil;
+NRAIC_prevCanQueueSubtitles = nil;
+
+if (isNil "NRAIC_maxSubtitleRange") then {
+	NRAIC_maxSubtitleRange = 50;
+};
 
 call NRAIC_fnc_connectToGroup;
 

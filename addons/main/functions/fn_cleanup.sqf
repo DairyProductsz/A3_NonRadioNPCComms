@@ -22,7 +22,7 @@ NRAIC_nextAllowedSpeech = -1;
 NRAIC_newContactReport resize 0;
 NRAIC_nextContactReportUpdate = -1;
 
-NRAIC_clientPreviouslyHadRadio = nil;
+NRAIC_prevCanQueueSubtitles = nil;
 NRAIC_prevFormation = nil;
 
 ["itemRemove", ["NRAIC_radiolessCommsLoop"]] call BIS_fnc_loop;
