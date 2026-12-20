@@ -569,7 +569,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
         private _combatBehaviour = _x;
         if (_combatBehaviour isEqualTo []) then { continue };
 
-        private _combatBehaviourMessage = [_combatBehaviour] call NRNC_fnc_formatOrderTextPrefix;
+        private _combatBehaviourMessage = [_combatBehaviour] call NRNC_fnc_getOrderPrefixMessage;
         private _directSayConfig = "";
         switch (_forEachIndex) do {
             case 0: {
@@ -600,7 +600,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         private _holdFire = _forEachIndex isEqualTo 0;
 
-        private _combatModeMessage = [_combatModeFire] call NRNC_fnc_formatOrderTextPrefix;
+        private _combatModeMessage = [_combatModeFire] call NRNC_fnc_getOrderPrefixMessage;
         private _order = ["- Open fire", "- Hold fire"] select (_holdFire);
         _combatModeMessage pushBack _order;
 
@@ -616,7 +616,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         private _disengage = _forEachIndex isEqualTo 0;
 
-        private _combatModeMessage = [_combatModeEngage] call NRNC_fnc_formatOrderTextPrefix;
+        private _combatModeMessage = [_combatModeEngage] call NRNC_fnc_getOrderPrefixMessage;
         private _order = ["- Free to engage", "- Disengage"] select (_disengage);
         _combatModeMessage pushBack _order;
 
@@ -628,7 +628,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
     if (_engaging isNotEqualTo []) then {
         if (_leader isEqualTo player) then { // "Engage" order only comes from player manually
-            private _engageOrderMessage = [_engaging] call NRNC_fnc_formatOrderTextPrefix;
+            private _engageOrderMessage = [_engaging] call NRNC_fnc_getOrderPrefixMessage;
             _engageOrderMessage pushBack " - Engage";
 
             [_leader, true, _engageOrderMessage, "SentEngageNoTarget", 1] call NRNC_fnc_queueSpeech;
@@ -647,7 +647,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_hiding isNotEqualTo []) then {
-        private _hidingMessage = [_hiding] call NRNC_fnc_formatOrderTextPrefix;
+        private _hidingMessage = [_hiding] call NRNC_fnc_getOrderPrefixMessage;
         _hidingMessage pushBack "- Take cover";
 
         private _highlight = player in _hiding;
@@ -671,12 +671,12 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
         if (_allMove) then {
             _movingMessage pushBack "Group "
         } else {
-            _movingMessage append ([_moving] call NRNC_fnc_formatOrderTextPrefix);
+            _movingMessage append ([_moving] call NRNC_fnc_getOrderPrefixMessage);
         };
 
         private _highlight = ((!_allMove) && (player in _moving));
         private _position = _expectedDestinationData select 0;
-        private _distanceDirectionMessage = [_leader, _position, false] call NRNC_fnc_getDistanceDirectionText;
+        private _distanceDirectionMessage = [_leader, _position, false] call NRNC_fnc_getDistanceDirectionMessage;
 
         _movingMessage pushBack "- Move";
         _movingMessage append _distanceDirectionMessage;
@@ -684,7 +684,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_gettingIn isNotEqualTo []) then {
-        private _gettingInMessage = [_gettingIn] call NRNC_fnc_formatOrderTextPrefix;
+        private _gettingInMessage = [_gettingIn] call NRNC_fnc_getOrderPrefixMessage;
         _gettingInMessage pushBack "- Get in";
 
         private _highlight = player in _gettingIn;
@@ -697,7 +697,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_gettingOut isNotEqualTo []) then {
-        private _gettingOutMessage = [_gettingOut] call NRNC_fnc_formatOrderTextPrefix;
+        private _gettingOutMessage = [_gettingOut] call NRNC_fnc_getOrderPrefixMessage;
         _gettingOutMessage pushBack "- Dismount";
 
         private _highlight = player in _gettingOut;
@@ -710,7 +710,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_stopping isNotEqualTo []) then {
-        private _stoppingMessage = [_stopping] call NRNC_fnc_formatOrderTextPrefix;
+        private _stoppingMessage = [_stopping] call NRNC_fnc_getOrderPrefixMessage;
         _stoppingMessage pushBack "- Stop";
 
         private _highlight = player in _stopping;
@@ -723,7 +723,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_actions isNotEqualTo []) then {
-        private _actionsMessage = [_actions] call NRNC_fnc_formatOrderTextPrefix;
+        private _actionsMessage = [_actions] call NRNC_fnc_getOrderPrefixMessage;
         _actionsMessage pushBack "- Action";
 
         private _highlight = player in _actions;
@@ -751,7 +751,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         if (_targetDisplayName isEqualTo "suppressTarget") exitWith {};
 
-        private _assignedTargetsMessage = [_assignedTargets] call NRNC_fnc_formatOrderTextPrefix;
+        private _assignedTargetsMessage = [_assignedTargets] call NRNC_fnc_getOrderPrefixMessage;
         private _leaderInCombat = behaviour _leader isEqualTo "COMBAT";
 
         private _middleText = "- Target - ";
@@ -759,7 +759,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
             _middleText = "- Engage - ";
         };
 
-        private _distanceDirectionMessage = [_leader, getPos _assignedTarget, true] call NRNC_fnc_getDistanceDirectionText;
+        private _distanceDirectionMessage = [_leader, getPos _assignedTarget, true] call NRNC_fnc_getDistanceDirectionMessage;
         _assignedTargetsMessage pushBack _middleText;
         _assignedTargetsMessage pushBack _targetDisplayName;
         _assignedTargetsMessage append _distanceDirectionMessage;
@@ -842,7 +842,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
             };
         } forEach _units;
 
-        private _distanceDirectionMessage = [_reportingUnit, getPos _target, false] call NRNC_fnc_getDistanceDirectionText;
+        private _distanceDirectionMessage = [_reportingUnit, getPos _target, false] call NRNC_fnc_getDistanceDirectionMessage;
         private _contactMessage = ["Contact - "];
         _contactMessage pushBack _targetDisplayName;
         _contactMessage append _distanceDirectionMessage;

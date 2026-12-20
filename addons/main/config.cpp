@@ -24,8 +24,8 @@ class CfgFunctions {
 			class cleanup {};
 			class canQueueSubtitles {};
 			class connectToGroup {};
-			class formatOrderTextPrefix {};
-			class getDistanceDirectionText {};
+			class getOrderPrefixMessage {};
+			class getDistanceDirectionMessage {};
 			class queueSpeech {};
 			class resetCommVariables {};
 		};

@@ -15,9 +15,10 @@
     Examples:
         // Creating a contact report message.
         private _position = getPos _enemy;
-        private _text = "Contact - infantry - ";
-		_text = _text + [_leader, _position, false] call NRNC_fnc_getDistanceDirectionText;
-        // _text could now  be "Contact - infantry - 200m - Front";
+        private _message = ["Contact - infantry - "];
+        private _distanceDirectionMessage = [_leader, _position, false] call NRNC_fnc_getDistanceDirectionMessage;
+		_message append _distanceDirectionMessage;
+        // Final text could now  be "Contact - infantry - 200m - Front";
 */
 
 params ["_unit", "_position", "_directionOnly"];

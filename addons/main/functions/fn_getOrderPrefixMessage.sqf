@@ -13,7 +13,7 @@
     Examples:
         // Creating a move order message.
         private _arrayOfUnits = [_unit2, _unit3, _unit4, _unit6];
-		private _message = [_arrayOfUnits] call NRNC_fnc_formatOrderTextPrefix;
+		private _message = [_arrayOfUnits] call NRNC_fnc_getOrderPrefixMessage;
         // after joinString, text would now be "2..4, 6 "
         _message = _message pushBack " - Move";
         // after joinString, final text would now be "2..4, 6 - Move"
