@@ -244,7 +244,9 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
         if (!_unitInVehicle) then { continue };
 
         private _effectiveCommander = effectiveCommander _vehicle;
-        if (_unit isEqualTo _effectiveCommander) then {
+        private _driver = driver _vehicle;
+        private _isEffectiveCommander = (_driver isNotEqualTo _effectiveCommander) && (_unit isEqualTo _effectiveCommander);
+        if (_isEffectiveCommander) then {
             private _vehicleMoveInfo = vehicleMoveInfo _vehicle;
             private _moveInfo = _vehicleMoveInfo select 0;
             private _prevVehicleMoveCommand = _unit getVariable ["prevVehicleMoveCommand", ""];
@@ -254,7 +256,6 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
 
                 if (_canQueueSubtitles) then {
-                    private _driver = assignedDriver _vehicle;
                     private _highlight = player isEqualTo (_driver);
 
                     if (_currentVehicleMoveCommand isEqualTo "FORMATION") exitWith {
@@ -264,9 +265,9 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                         [_unit, _highlight, [], "VehicleStop", 0.5] call NRNC_fnc_queueSpeech;
                     };
                     if ((_currentVehicleMoveCommand isEqualTo "MOVE") && (_driver isNotEqualTo objNull)) exitWith {
-                        private _expectedDestinationData = expectedDestination _unit;
+                        private _expectedDestinationData = expectedDestination _driver;
                         private _planningMode = _expectedDestinationData select 1;
-                        if (_planningMode isNotEqualTo "LEADER PLANNED") exitWith {};
+                        if (!(_planningMode in ["LEADER PLANNED", "VEHICLE PLANNED"])) exitWith {};
 
                         private _movingMessage = [];
                         private _highlight = player isEqualTo _driver;
@@ -299,7 +300,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                         _assignedTargetsMessage append _distanceDirectionMessage;
                     };
 
-                    private _gunner = assignedGunner _vehicle;
+                    private _gunner = gunner _vehicle;
                     private _highlight = player isEqualTo (_gunner);
 
                     private _directSayConfig = ["VehicleWatchTgt", "VehicleNoTarget"] select (_cancelTarget);
@@ -329,7 +330,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 _unit setVariable ["prevVehicleManualFire", _currentVehicleManualFire];
 
                 if (_canQueueSubtitles) then {
-                    private _gunner = assignedGunner _vehicle;
+                    private _gunner = gunner _vehicle;
                     private _highlight = player isEqualTo (_gunner);
 
                     private _directSayConfig = ["VehicleCancelManualFire", "VehicleManualFire"] select (_currentVehicleManualFire);

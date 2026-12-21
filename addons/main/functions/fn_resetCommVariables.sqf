@@ -21,7 +21,9 @@ private _vehicle = vehicle _unit;
 private _unitInVehicle = _vehicle isNotEqualTo _unit;
 if (_unitInVehicle) then {
     private _effectiveCommander = effectiveCommander _vehicle;
-    if (_unit isEqualTo _effectiveCommander) then {
+    private _driver = driver _vehicle;
+    private _isEffectiveCommander = (_driver isNotEqualTo _effectiveCommander) && (_unit isEqualTo _effectiveCommander);
+    if _isEffectiveCommander then {
         private _vehicleMoveInfo = vehicleMoveInfo _vehicle;
         private _moveInfo = _vehicleMoveInfo select 0;
         
