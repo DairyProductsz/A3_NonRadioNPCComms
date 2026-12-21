@@ -78,7 +78,8 @@ Examples:
 Please be courteous and follow the guidelines below if you submit a contribution using the assistance of an LLM:
 <br></br>
 
-- Do not submit commits with an LLM/AI co-author. Do not add an "assisted by" trailer in your commit. By contributing to this repository, you are required to take full ownership for what you submit.
+- Do not submit commits with an LLM/AI co-author, or add an "assisted by:" trailer in your commit. By contributing to this repository, you are required to take full ownership for what you submit.
+- Contributions from autonomous agents will not be accepted.
 - Do not enable any AI review tools (e.g. copilot) on your pull request.
 - Disclose any tools you've used in the pull request description.
 - Make sure to review your final work carefully. Ensure it follows all the other contributing guidelines.
