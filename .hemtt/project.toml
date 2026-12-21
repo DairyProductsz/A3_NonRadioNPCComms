@@ -6,8 +6,8 @@ mainprefix = "z"
 [version]
 major = 0
 minor = 11
-patch = 0
-build = 3
+patch = 1
+build = 0
 
 [files]
 include = [
