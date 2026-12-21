@@ -802,38 +802,72 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
     private _currentFormation = formation NRNC_currentGroup;
     if (_currentFormation isNotEqualTo NRNC_prevFormation) then {
+        private _formationText = [];
+        private _playerIsLeader = player isEqualTo _leader;
+
+        if (_playerIsLeader) then {
+            _formationText pushBack "Formation - ";
+        };
+
         private _directSayConfig = "SentForm";
         switch (_currentFormation) do {
             case "COLUMN": {
                 _directSayConfig = _directSayConfig + "Column";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "Column";
+                };
             };
             case "STAG COLUMN": {
                 _directSayConfig = _directSayConfig + "StaggeredColumn";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "Staggered col.";
+                };
             };
             case "WEDGE": {
                 _directSayConfig = _directSayConfig + "Wedge";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "Wedge";
+                };
             };
             case "ECH LEFT": {
                 _directSayConfig = _directSayConfig + "EcholonLeft";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "Echelon L.";
+                };
             };
             case "ECH RIGHT": {
-                _directSayConfig = _directSayConfig + "EcholoNRCght";
+                _directSayConfig = _directSayConfig + "EcholonRight";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "Echelon R.";
+                };
             };
             case "VEE": {
                 _directSayConfig = _directSayConfig + "Vee";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "Vee";
+                };
             };
             case "LINE": {
                 _directSayConfig = _directSayConfig + "Line";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "Line";
+                };
             };
             case "FILE": {
                 _directSayConfig = _directSayConfig + "File";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "File";
+                };
             };
             case "DIAMOND": {
                 _directSayConfig = _directSayConfig + "Diamond";
+                if (_playerIsLeader) then {
+                    _formationText pushBack "Diamond";
+                };
             };
         };
 
-        [_leader, false, [], _directSayConfig, 1] call NRNC_fnc_queueSpeech;
+        [_leader, false, _formationText, _directSayConfig, 1] call NRNC_fnc_queueSpeech;
 
         NRNC_prevFormation = _currentFormation;
     };
