@@ -56,8 +56,11 @@ private _handlerUnitLeft = NRNC_currentGroup addEventHandler ["UnitLeft", {
             };
         } forEach (units _group);
 
-        private _message = [_oldUnitGroupId, " - KIA"];
-        [_reportingUnit, false, _message, "SentUnitKilled"] call NRNC_fnc_queueSpeech;
+        private _text = localize "str_a3___1_1___kia";
+        _text = _text regexReplace ["1\.1", "1"];
+        _text = format [_text, _oldUnitGroupId];
+
+        [_reportingUnit, false, [_text], "SentUnitKilled"] call NRNC_fnc_queueSpeech;
     };
     
     {
@@ -79,8 +82,11 @@ private _handlerLeaderChanged = NRNC_currentGroup addEventHandler ["LeaderChange
 
     if (_canQueueSubtitles && (alive _newLeader) && (count (units _group) > 1)) then {
         private _newLeaderGroupId = groupId _newLeader;
-        private _message = [_newLeaderGroupId, " - Taking command"];
-        [_newLeader, false, _message, "SentIsLeader"] call NRNC_fnc_queueSpeech;
+
+        private _text = localize "str_a3___1___taking_command";
+        _text = format [_text, _newLeaderGroupId];
+
+        [_newLeader, false, [_text], "SentIsLeader"] call NRNC_fnc_queueSpeech;
     };
 }];
 NRNC_events pushBack [NRNC_currentGroup, "LeaderChanged", _handlerLeaderChanged];
@@ -147,16 +153,35 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                         _unit setVariable ["lastFriendlyFireWarningUnit", time];
 
                         if (_canQueueSubtitles) then {
-                            private _messageEnd = [" - Cease fire", " - Hold fire"] select (behaviour _unit isEqualTo "COMBAT");
-                            private _message = [_instigatorGroupId, _messageEnd];
-                            [_unit, _highlight, _message, "SentCeaseFire"] call NRNC_fnc_queueSpeech;
+                            private _text = "";
+                            if ((behaviour _unit) isEqualTo "COMBAT") then {
+                                _text = localize "str_a3___1_1___hold_fire";
+                                _text = _text regexReplace ["1\.1", "1"];
+                                _text = format [_text, _instigatorGroupId];
+                            } else {
+                                _text = localize "str_a3___2_1___cease_fire";
+                                _text = _text regexReplace ["2\.1", "1"];
+                                _text = format [_text, _instigatorGroupId];
+                            };
+
+                            [_unit, _highlight, [_text], "SentCeaseFire"] call NRNC_fnc_queueSpeech;
                         };
                     } else { // If subordinate killed, leader warns hold fire
                         if (_canQueueSubtitles && alive _leader && _leader isNotEqualTo player) then {
                             _instigator setVariable ["lastFriendlyFireWarning", time];
-                            private _messageEnd = [" - Cease fire", " - Hold fire"] select (behaviour _leader isEqualTo "COMBAT");
-                            private _message = [_instigatorGroupId, _messageEnd];
-                            [_leader, _highlight, _message, "SentCeaseFire"] call NRNC_fnc_queueSpeech;
+
+                            private _text = "";
+                            if ((behaviour _leader) isEqualTo "COMBAT") then {
+                                _text = localize "str_a3___1_1___hold_fire";
+                                _text = _text regexReplace ["1\.1", "1"];
+                                _text = format [_text, _instigatorGroupId];
+                            } else {
+                                _text = localize "str_a3___2_1___cease_fire";
+                                _text = _text regexReplace ["2\.1", "1"];
+                                _text = format [_text, _instigatorGroupId];
+                            };
+
+                            [_leader, _highlight, [_text], "SentCeaseFire"] call NRNC_fnc_queueSpeech;
                         };
                     };
                 };
@@ -171,10 +196,12 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         if (_canQueueSubtitles && (behaviour _unit isEqualTo "COMBAT") && (_weapon isEqualTo "Throw")) then {
             if ("grenade" in (toLowerANSI _ammo)) then {
-                [_unit, false, ["Frag out"], "SentThrowingGrenade"] call NRNC_fnc_queueSpeech;
+                private _text = localize "str_a3_frag_out";
+                [_unit, false, [_text], "SentThrowingGrenade"] call NRNC_fnc_queueSpeech;
             } else {
                 if ("smoke" in (toLowerANSI _ammo)) then {
-                    [_unit, false, ["Smoke out"], "SentThrowingSmoke"] call NRNC_fnc_queueSpeech;
+                    private _text = localize "str_a3_smoke_out";
+                    [_unit, false, [_text], "SentThrowingSmoke"] call NRNC_fnc_queueSpeech;
                 };
             };
         };
@@ -274,7 +301,12 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                         private _position = _expectedDestinationData select 0;
                         private _distanceDirectionMessage = [_unit, _position, false] call NRNC_fnc_getDistanceDirectionMessage;
 
-                        _movingMessage pushBack "- Move";
+                        // TODO localize this better, the regex doesn't work for all languages
+                        private _moveText = localize "str_a3__munit___move____mgrpdir_1";
+                        _moveText = _moveText regexReplace [" - %4\.1", ""];
+                        _moveText = format[_moveText, groupId _driver];
+
+                        _movingMessage pushBack _moveText;
                         _movingMessage append _distanceDirectionMessage;
                         [_unit, _highlight, _movingMessage, "SentFormPosAdvance"] call NRNC_fnc_queueSpeech;
                     };
@@ -295,8 +327,14 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                     private _assignedTargetsMessage = [];
                     if (!_cancelTarget) then {
                         private _distanceDirectionMessage = [_unit, getPos _currentVehicleTargetCommand, true] call NRNC_fnc_getDistanceDirectionMessage;
-                        _assignedTargetsMessage pushBack "Target - ";
-                        _assignedTargetsMessage pushBack _targetDisplayName;
+
+
+                        // TODO localize this better, the regex doesn't work for all languages
+                        private _targetText = localize "str_a3_target____1____2";
+                        _targetText = _targetText regexReplace [" - %2", ""];
+                        _targetText = format [_targetText, _targetDisplayName];
+
+                        _assignedTargetsMessage pushBack _targetText;
                         _assignedTargetsMessage append _distanceDirectionMessage;
                     };
 
@@ -527,38 +565,66 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 };
                 case "HEAL SOLDIER": {
                     private _highlight = _unit isEqualTo player;
-                    private _message = [_groupId, " - Heal"];
-                    [_leader, _highlight, _message, "SentCmdHealSomeone"] call NRNC_fnc_queueSpeech;
+
+                    private _text = localize "str_a3___1_1___heal____2";
+                    _text = _text regexReplace ["\.1| - %2", ""];
+                    _text = format [_text, _groupId];
+
+                    [_leader, _highlight, [_text], "SentCmdHealSomeone"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
                 };
                 case "HEAL SELF": {
                     private _highlight = _unit isEqualTo player;
-                    private _message = [_groupId, " - Patch yourself up"];
-                    [_leader, _highlight, _message, "SentCmdHealSelf"] call NRNC_fnc_queueSpeech;
+
+                    private _text = localize "str_a3___1_1___patch_yourself_up";
+                    _text = _text regexReplace ["1\.1", "1"];
+                    _text = format [_text, _groupId];
+
+                    [_leader, _highlight, [_text], "SentCmdHealSelf"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
                 };
                 case "REPAIR VEHICLE": {
                     private _highlight = _unit isEqualTo player;
-                    private _message = [_groupId, " - Repair"];
-                    [_leader, _highlight, _message, "SentCmdRepair"] call NRNC_fnc_queueSpeech;
+
+                    // TODO localize this better, the regex doesn't work for all languages
+                    private _text = localize "str_a3___1___repair____2";
+                    _text = _text regexReplace [" - %2", ""];
+                    _text = format [_text, _groupId];
+
+                    [_leader, _highlight, [_text], "SentCmdRepair"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
                 };
                 case "REFUEL": {
                     private _highlight = _unit isEqualTo player;
-                    private _message = [_groupId, " - Refuel vehicle"];
-                    [_leader, _highlight, _message, "SentCmdRefuel"] call NRNC_fnc_queueSpeech;
+
+                    // TODO localize this better, the regex doesn't work for all languages
+                    private _text = localize "str_a3___1_1___refuel_vehicle____2____3";
+                    _text = _text regexReplace ["%\.1| - %2 - %3", ""];
+                    _text = format [_text, _groupId];
+
+                    [_leader, _highlight, [_text], "SentCmdRefuel"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
                 };
                 case "REARM": {
                     private _highlight = _unit isEqualTo player;
-                    private _message = [_groupId, " - Rearm"];
-                    [_leader, _highlight, _message, "SentCmdRearm"] call NRNC_fnc_queueSpeech;
+
+                    // TODO localize this better, the regex doesn't work for all languages
+                    private _text = localize "str_a3___1_1___rearm____2____3";
+                    _text = _text regexReplace ["%\.1| - %2 - %3", ""];
+                    _text = format [_text, _groupId];
+
+                    [_leader, _highlight, [_text], "SentCmdRearm"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
                 };
                 case "SUPPORT": {
                     private _highlight = _unit isEqualTo player;
-                    private _message = [_groupId, " - Get support"];
-                    [_leader, _highlight, _message, "SentCmdSupport"] call NRNC_fnc_queueSpeech;
+
+                    // TODO localize this better, the regex doesn't work for all languages
+                    private _text = localize "str_a3___1_1___get_support____2____3";
+                    _text = _text regexReplace ["\.1| - %2 - %3", ""];
+                    _text = format [_text, _groupId];
+
+                    [_leader, _highlight, [_text], "SentCmdSupport"] call NRNC_fnc_queueSpeech;
                 };
                 case "GET IN": {
                     _gettingIn pushBack _unit;
@@ -597,29 +663,33 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
         private _combatBehaviour = _x;
         if (_combatBehaviour isEqualTo []) then { continue };
 
-        private _combatBehaviourMessage = [_combatBehaviour] call NRNC_fnc_getOrderPrefixMessage;
+        private _orderPrefix = [_combatBehaviour] call NRNC_fnc_getOrderPrefixMessage;
+        private _text = "";
+
         private _directSayConfig = "";
         switch (_forEachIndex) do {
             case 0: {
-                _combatBehaviourMessage pushBack "- Relax";
+                _text = localize "str_a3___1___relax";
                 _directSayConfig = "SentBehaviourSafe";
             };
             case 1: {
-                _combatBehaviourMessage pushBack "- Aware";
+                _text = localize "str_a3___1___aware";
                 _directSayConfig = "SentBehaviourAware";
             };
             case 2: {
-                _combatBehaviourMessage pushBack "- Combat";
+                _text = localize "str_a3___1___combat";
                 _directSayConfig = "SentBehaviourCombat";
             };
             case 3: {
-                _combatBehaviourMessage pushBack "- Stealth";
+                _text = localize "str_a3___1___stealth";
                 _directSayConfig = "SentBehaviourStealth";
             };
         };
 
+        _text = format [_text, _orderPrefix];
+
         private _highlight = player in _combatBehaviour;
-        [_leader, _highlight, _combatBehaviourMessage, _directSayConfig] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight, [_text], _directSayConfig] call NRNC_fnc_queueSpeech;
     } forEach _combatBehaviours;
 
     {
@@ -628,14 +698,20 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         private _holdFire = _forEachIndex isEqualTo 0;
 
-        private _combatModeMessage = [_combatModeFire] call NRNC_fnc_getOrderPrefixMessage;
-        private _order = ["- Open fire", "- Hold fire"] select (_holdFire);
-        _combatModeMessage pushBack _order;
+        private _orderPrefix = [_combatModeFire] call NRNC_fnc_getOrderPrefixMessage;
+        private _text = "";
+        if (_holdFire) then {
+            _text = localize "str_a3___1_1___hold_fire";
+        } else {
+            _text = localize "str_a3___1_1___open_fire";
+        };
+        _text = _text regexReplace ["1\.1", "1"];
+        _text = format [_text, _orderPrefix];
 
         private _directSayConfig = ["SentOpenFire", "SentHoldFire"] select (_holdFire);
 
         private _highlight = player in _combatModeFire;
-        [_leader, _highlight,  _combatModeMessage, _directSayConfig] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight,  [_text], _directSayConfig] call NRNC_fnc_queueSpeech;
     } forEach _combatModesFire;
 
     {
@@ -644,22 +720,30 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         private _disengage = _forEachIndex isEqualTo 0;
 
-        private _combatModeMessage = [_combatModeEngage] call NRNC_fnc_getOrderPrefixMessage;
-        private _order = ["- Free to engage", "- Disengage"] select (_disengage);
-        _combatModeMessage pushBack _order;
+        private _orderPrefix = [_combatModeEngage] call NRNC_fnc_getOrderPrefixMessage;
+        private _text = "";
+        if (_disengage) then {
+            _text = localize "str_a3___1_1___disengage";
+        } else {
+            _text = localize "str_a3___1_1___free_to_engage";
+        };
+        _text = _text regexReplace ["1\.1", "1"];
+        _text = format [_text, _orderPrefix];
 
         private _directSayConfig = ["SentLooseFormation", "SentKeepFormation"] select (_disengage);
 
         private _highlight = player in _combatModeEngage;
-        [_leader, _highlight, _combatModeMessage, _directSayConfig] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight, [_text], _directSayConfig] call NRNC_fnc_queueSpeech;
     } forEach _combatModesEngage;
 
     if (_engaging isNotEqualTo []) then {
         if (_leader isEqualTo player) then { // "Engage" order only comes from player manually
-            private _engageOrderMessage = [_engaging] call NRNC_fnc_getOrderPrefixMessage;
-            _engageOrderMessage pushBack " - Engage";
+            private _orderPrefix = [_engaging] call NRNC_fnc_getOrderPrefixMessage;
 
-            [_leader, true, _engageOrderMessage, "SentEngageNoTarget"] call NRNC_fnc_queueSpeech;
+            private _text = localize "str_a3___1___engage";
+            _text = format [_text, _orderPrefix];
+
+            [_leader, true, [_text], "SentEngageNoTarget"] call NRNC_fnc_queueSpeech;
         };
 
         private _acknowledgingUnit = _engaging select 0;
@@ -675,11 +759,13 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_hiding isNotEqualTo []) then {
-        private _hidingMessage = [_hiding] call NRNC_fnc_getOrderPrefixMessage;
-        _hidingMessage pushBack "- Take cover";
+        private _orderPrefix = [_hiding] call NRNC_fnc_getOrderPrefixMessage;
+
+        private _text = localize "str_a3___1___take_cover";
+        _text = format [_text, _orderPrefix];
 
         private _highlight = player in _hiding;
-        [_leader, _highlight, _hidingMessage, "SentCmdHide"] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight, [_text], "SentCmdHide"] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _hiding select 0;
         if (alive _acknowledgingUnit) then {
@@ -695,28 +781,38 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
         if (_planningMode isNotEqualTo "LEADER PLANNED") then { continue };
 
         private _movingMessage = [];
+
+        private _orderPrefix = "";
         private _allMove = _movingCount >= ((count _units) - 1);
         if (_allMove && (_movingCount > 1)) then {
-            _movingMessage pushBack "Group "
+            _orderPrefix = localize "str_word_allgroup";
         } else {
-            _movingMessage append ([_moving] call NRNC_fnc_getOrderPrefixMessage);
+            _orderPrefix = [_moving] call NRNC_fnc_getOrderPrefixMessage;
         };
 
         private _highlight = ((!_allMove) && (player in _moving));
         private _position = _expectedDestinationData select 0;
         private _distanceDirectionMessage = [_leader, _position, false] call NRNC_fnc_getDistanceDirectionMessage;
 
-        _movingMessage pushBack "- Move";
+        // TODO localize this better, the regex doesn't work for all languages
+        private _moveText = localize "str_a3__munit___move____mgrpdir_1";
+        _moveText = _moveText regexReplace [" - %4\.1", ""];
+        _moveText = format[_moveText, _orderPrefix];
+
+        _movingMessage pushBack _moveText;
         _movingMessage append _distanceDirectionMessage;
         [_leader, _highlight, _movingMessage, "SentFormPosAdvance"] call NRNC_fnc_queueSpeech;
     };
 
     if (_gettingIn isNotEqualTo []) then {
-        private _gettingInMessage = [_gettingIn] call NRNC_fnc_getOrderPrefixMessage;
-        _gettingInMessage pushBack "- Get in";
+        private _orderPrefix = [_gettingIn] call NRNC_fnc_getOrderPrefixMessage;
+
+        private _text = localize "str_a3___1_1___get_in";
+        _text = _text regexReplace ["1\.1", "1"];
+        _text = format [_text, _orderPrefix];
 
         private _highlight = player in _gettingIn;
-        [_leader, _highlight, _gettingInMessage, "SentCmdGetIn"] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight, [_text], "SentCmdGetIn"] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _gettingIn select 0;
         if (alive _acknowledgingUnit) then {
@@ -725,11 +821,14 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_gettingOut isNotEqualTo []) then {
-        private _gettingOutMessage = [_gettingOut] call NRNC_fnc_getOrderPrefixMessage;
-        _gettingOutMessage pushBack "- Dismount";
+        private _orderPrefix = [_gettingOut] call NRNC_fnc_getOrderPrefixMessage;
+
+        private _text = localize "str_a3___1_1___dismount";
+        _text = _text regexReplace ["1\.1", "1"];
+        _text = format [_text, _orderPrefix];
 
         private _highlight = player in _gettingOut;
-        [_leader, _highlight, _gettingOutMessage, "SentCmdGetOut"] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight, [_text], "SentCmdGetOut"] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _gettingOut select 0;
         if (alive _acknowledgingUnit) then {
@@ -738,11 +837,14 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_stopping isNotEqualTo []) then {
-        private _stoppingMessage = [_stopping] call NRNC_fnc_getOrderPrefixMessage;
-        _stoppingMessage pushBack "- Stop";
+        private _orderPrefix = [_stopping] call NRNC_fnc_getOrderPrefixMessage;
+
+        private _text = localize "str_a3___1_1___stop";
+        _text = _text regexReplace ["1\.1", "1"];
+        _text = format [_text, _orderPrefix];
 
         private _highlight = player in _stopping;
-        [_leader, _highlight, _stoppingMessage, "SentCmdStop"] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight, [_text], "SentCmdStop"] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _stopping select 0;
         if (alive _acknowledgingUnit) then {
@@ -751,8 +853,12 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     };
 
     if (_actions isNotEqualTo []) then {
-        private _actionsMessage = [_actions] call NRNC_fnc_getOrderPrefixMessage;
-        _actionsMessage pushBack "- Action";
+        //TODO
+        private _orderPrefix = [_stopping] call NRNC_fnc_getOrderPrefixMessage;
+
+        private _actionsMessage = [];
+        _actionsMessage pushBack _orderPrefix;
+        _actionsMessage pushBack " - Action";
 
         private _highlight = player in _actions;
         [_leader, _highlight, _actionsMessage, "SentCmdAction"] call NRNC_fnc_queueSpeech;
@@ -765,7 +871,8 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
     if (_suppressing isNotEqualTo []) then {
         private _highlight = player in _suppressing;
-        [_leader, _highlight, ["Suppressive fire"], "SentCmdSuppress"] call NRNC_fnc_queueSpeech;
+        private _text = localize "str_a3_suppressive_fire_";
+        [_leader, _highlight, [_text], "SentCmdSuppress"] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _suppressing select 0;
         if (alive _acknowledgingUnit) then {
@@ -779,16 +886,27 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         if (_targetDisplayName isEqualTo "suppressTarget") exitWith {};
 
-        private _assignedTargetsMessage = [_assignedTargets] call NRNC_fnc_getOrderPrefixMessage;
+        private _orderPrefix = [_assignedTargets] call NRNC_fnc_getOrderPrefixMessage;
+
         private _leaderInCombat = behaviour _leader isEqualTo "COMBAT";
 
-        private _middleText = "- Target - ";
+        private _text = "";
+
+        // TODO localize this better, the regex doesn't work for all languages
         if (_leaderInCombat) then {
-            _middleText = "- Engage - ";
+            _text = localize "str_a3___1___engage_____2";
+            _text = _text regexReplace [" %2", ""];
+            _text = format [_text, _orderPrefix];
+        } else {
+            _text = localize "str_a3___1___target_____2";
+            _text = _text regexReplace [" %2", ""];
+            _text = format [_text, _orderPrefix];
         };
 
         private _distanceDirectionMessage = [_leader, getPos _assignedTarget, true] call NRNC_fnc_getDistanceDirectionMessage;
-        _assignedTargetsMessage pushBack _middleText;
+
+        private _assignedTargetsMessage = [];
+        _assignedTargetsMessage pushBack _text;
         _assignedTargetsMessage pushBack _targetDisplayName;
         _assignedTargetsMessage append _distanceDirectionMessage;
         
@@ -805,64 +923,60 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
         private _formationText = [];
         private _playerIsLeader = player isEqualTo _leader;
 
-        if (_playerIsLeader) then {
-            _formationText pushBack "Formation - ";
-        };
-
         private _directSayConfig = "SentForm";
         switch (_currentFormation) do {
             case "COLUMN": {
                 _directSayConfig = _directSayConfig + "Column";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "Column";
+                    _formationText pushBack (localize "str_a3_formation___column");
                 };
             };
             case "STAG COLUMN": {
                 _directSayConfig = _directSayConfig + "StaggeredColumn";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "Staggered col.";
+                    _formationText pushBack (localize "str_a3_formation___staggered_col_");
                 };
             };
             case "WEDGE": {
                 _directSayConfig = _directSayConfig + "Wedge";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "Wedge";
+                    _formationText pushBack (localize "str_a3_formation___wedge");
                 };
             };
             case "ECH LEFT": {
                 _directSayConfig = _directSayConfig + "EcholonLeft";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "Echelon L.";
+                    _formationText pushBack (localize "str_a3_formation___echelon_l_");
                 };
             };
             case "ECH RIGHT": {
                 _directSayConfig = _directSayConfig + "EcholonRight";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "Echelon R.";
+                    _formationText pushBack (localize "str_a3_formation___echelon_r_");
                 };
             };
             case "VEE": {
                 _directSayConfig = _directSayConfig + "Vee";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "Vee";
+                    _formationText pushBack (localize "str_a3_formation___vee");
                 };
             };
             case "LINE": {
                 _directSayConfig = _directSayConfig + "Line";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "Line";
+                    _formationText pushBack (localize "str_a3_formation___line");
                 };
             };
             case "FILE": {
                 _directSayConfig = _directSayConfig + "File";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "File";
+                    _formationText pushBack (localize "str_a3_formation___file");
                 };
             };
             case "DIAMOND": {
                 _directSayConfig = _directSayConfig + "Diamond";
                 if (_playerIsLeader) then {
-                    _formationText pushBack "Diamond";
+                    _formationText pushBack (localize "str_a3_formation___diamond");
                 };
             };
         };
@@ -905,8 +1019,12 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
         } forEach _units;
 
         private _distanceDirectionMessage = [_reportingUnit, getPos _target, false] call NRNC_fnc_getDistanceDirectionMessage;
-        private _contactMessage = ["Contact - "];
-        _contactMessage pushBack _targetDisplayName;
+
+        private _text = localize "str_a3_contact____etargets";
+        _text = _text regexReplace ["2", "1"];
+        _text = format [_text, _targetDisplayName];
+        
+        private _contactMessage = [_text];
         _contactMessage append _distanceDirectionMessage;
 
         [_reportingUnit, false, _contactMessage, "SentEnemyContact"] call NRNC_fnc_queueSpeech;
