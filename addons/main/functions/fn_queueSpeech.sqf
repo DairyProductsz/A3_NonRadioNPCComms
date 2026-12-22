@@ -26,7 +26,7 @@
 #define ONLY_SEND_IMMEDIATELY ["SentThrowingGrenade", "SentThrowingSmoke"]
 #define LOW_PRIORITY ["SentEnemyContact", "SentHealthCritical"]
 
-params ["_unit", "_forceHighlight", "_message", "_directSayFallback", "_speakingTime"];
+params ["_unit", "_forceHighlight", "_message", "_directSayFallback"];
 private _groupId = groupId _unit;
 private _speechData = [NRNC_nextAllowedSpeech, _unit, _forceHighlight, _message, _directSayFallback];
 
@@ -39,6 +39,8 @@ if (_directSayFallback in ONLY_SEND_IMMEDIATELY) then {
         NRNC_queue pushBack _speechData;
     };
 };
+
+private _speakingTime = NRNC_speakingTimes getOrDefault [_directSayFallback, 1];
 NRNC_nextAllowedSpeech = time + _speakingTime;
 
 true;
