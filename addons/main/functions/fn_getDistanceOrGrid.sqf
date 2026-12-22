@@ -35,8 +35,7 @@ if ((_roundedDistance isEqualTo 0) && _isVeryClose) exitWith {
 private _distanceText = "";
 private _reportAsGrid = _roundedDistance > 2500;
 if (_reportAsGrid) then {
-    private _grid = mapGridPosition _position;
-    _distanceText = str _grid;
+    _distanceText = mapGridPosition _position;
 } else {
     if (_distance <= 75) exitWith {
         _distanceText = localize "STR_WORD_DIST75";
