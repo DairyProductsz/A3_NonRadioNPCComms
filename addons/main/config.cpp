@@ -30,6 +30,7 @@ class CfgFunctions {
 			class queueSpeech {};
 			class resetCommVariables {};
 			class handleClientVehicleCommands {};
+			class onUnitGroupJoin {};
 		};
 	};
 };

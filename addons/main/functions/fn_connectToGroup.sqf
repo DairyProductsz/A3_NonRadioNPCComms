@@ -26,6 +26,12 @@ NRNC_currentGroup = group player;
 NRNC_prevFormation = formation NRNC_currentGroup;
 NRNC_prevCanQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
 
+private _handlerUnitJoined = NRNC_currentGroup addEventHandler ["UnitJoined", {
+    params ["_group", "_newUnit"];
+    [_newUnit] call NRNC_fnc_onUnitGroupJoin;
+}];
+NRNC_events pushBack [NRNC_currentGroup, "UnitJoined", _handlerUnitJoined];
+
 private _handlerUnitLeft = NRNC_currentGroup addEventHandler ["UnitLeft", {
     params ["_group", "_oldUnit"];
 
@@ -131,84 +137,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 // Per unit inits
 {
     private _unit = _x;
-
-    private _handlerUnitHit = _unit addEventHandler ["Hit", {
-        params ["_unit", "_source", "_damage", "_instigator"];
-        if (_unit isNotEqualTo player && _unit isNotEqualTo _instigator) then {
-            private _instigatorGroup = group _instigator;
-
-            if ((NRNC_currentGroup isEqualTo _instigatorGroup) && _damage > 0.05) then {
-                // There is a cooldown for warnings from a specific unit and for friendly fire warnings in general
-                private _lastFriendlyFireWarningUnit = time - (_unit getVariable ["lastFriendlyFireWarningUnit", -10]);
-                private _lastFriendlyFireWarning = time - (_instigator getVariable ["lastFriendlyFireWarning", -10]);
-                if (_lastFriendlyFireWarningUnit > 1.5 && _lastFriendlyFireWarning > 5) then {
-                    private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
-
-                    private _leader = leader NRNC_currentGroup;
-                    private _instigatorGroupId = groupId _instigator;
-                    private _highlight = _instigator isEqualTo player;
-
-                    if (alive _unit) then {
-                        _instigator setVariable ["lastFriendlyFireWarning", time];
-                        _unit setVariable ["lastFriendlyFireWarningUnit", time];
-
-                        if (_canQueueSubtitles) then {
-                            private _text = "";
-                            if ((behaviour _unit) isEqualTo "COMBAT") then {
-                                _text = localize "str_a3___1_1___hold_fire";
-                                _text = _text regexReplace ["1\.1", "1"];
-                                _text = format [_text, _instigatorGroupId];
-                            } else {
-                                _text = localize "str_a3___2_1___cease_fire";
-                                _text = _text regexReplace ["2\.1", "1"];
-                                _text = format [_text, _instigatorGroupId];
-                            };
-
-                            [_unit, _highlight, [_text], "SentCeaseFire"] call NRNC_fnc_queueSpeech;
-                        };
-                    } else { // If subordinate killed, leader warns hold fire
-                        if (_canQueueSubtitles && alive _leader && _leader isNotEqualTo player) then {
-                            _instigator setVariable ["lastFriendlyFireWarning", time];
-
-                            private _text = "";
-                            if ((behaviour _leader) isEqualTo "COMBAT") then {
-                                _text = localize "str_a3___1_1___hold_fire";
-                                _text = _text regexReplace ["1\.1", "1"];
-                                _text = format [_text, _instigatorGroupId];
-                            } else {
-                                _text = localize "str_a3___2_1___cease_fire";
-                                _text = _text regexReplace ["2\.1", "1"];
-                                _text = format [_text, _instigatorGroupId];
-                            };
-
-                            [_leader, _highlight, [_text], "SentCeaseFire"] call NRNC_fnc_queueSpeech;
-                        };
-                    };
-                };
-            };
-        };
-    }];
-    NRNC_events pushBack [_unit, "Hit", _handlerUnitHit];
-
-    private _handlerUnitFiring = _unit addEventHandler ["Fired", {
-        params ["_unit", "_weapon", "_muzzle", "_mode", "_ammo", "_magazine", "_projectile", "_gunner"];
-        private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
-
-        if (_canQueueSubtitles && (behaviour _unit isEqualTo "COMBAT") && (_weapon isEqualTo "Throw")) then {
-            if ("grenade" in (toLowerANSI _ammo)) then {
-                private _text = localize "str_a3_frag_out";
-                [_unit, false, [_text], "SentThrowingGrenade"] call NRNC_fnc_queueSpeech;
-            } else {
-                if ("smoke" in (toLowerANSI _ammo)) then {
-                    private _text = localize "str_a3_smoke_out";
-                    [_unit, false, [_text], "SentThrowingSmoke"] call NRNC_fnc_queueSpeech;
-                };
-            };
-        };
-    }];
-    NRNC_events pushBack [_unit, "Fired", _handlerUnitFiring];
-
-    [_unit] call NRNC_fnc_resetCommVariables;
+    [_unit] call NRNC_fnc_onUnitGroupJoin;
 } forEach units NRNC_currentGroup;
 
 private _getInEvent = {
@@ -602,6 +531,17 @@ if (_unitInVehicle) then {
                     _hiding pushBack _unit;
                 };
                 case "MOVE": {
+                    private _cancel = false;
+                    if (NRNC_antistasiCompat) then {
+                        // Check for Antistasi variables that indicate use of doMove
+                        private _a3aHelping = _unit getVariable ["helping", false];
+                        private _a3aManeuvering = _unit getVariable ["maneuvering", false];
+                        private _a3aRearming = _unit getVariable ["rearming", false];
+                        if (_a3aHelping || _a3aManeuvering || _a3aRearming) exitWith {
+                            _cancel = true;
+                        };
+                    };
+                    if (_cancel) exitWith {};
                     _moving pushBack _unit;
                 };
                 case "HEAL SOLDIER": {
@@ -689,9 +629,19 @@ if (_unitInVehicle) then {
         private _prevAssignedTarget = _unit getVariable ["prevAssignedTarget", objNull];
         if (_currentAssignedTarget isNotEqualTo _prevAssignedTarget) then {
             _unit setVariable ["prevAssignedTarget", _currentAssignedTarget];
-            if (_currentAssignedTarget isNotEqualTo objNull) then {
-                _assignedTargets pushBack _unit;
+            if (_currentAssignedTarget isEqualTo objNull) exitWith {};
+
+            private _cancel = false;
+            if (NRNC_antistasiCompat) then {
+                // Rough check for if A3A_fnc_chargewithSmoke called recently, which uses doTarget
+                private _a3aSmokeUsed = _unit getVariable ["smokeUsed",time - 1];
+                if ((_a3aSmokeUsed - 55) < time) exitWith {
+                    _cancel = true;
+                };
             };
+            if (_cancel) exitWith {};
+
+            _assignedTargets pushBack _unit;
         };
     } forEach _units;
 

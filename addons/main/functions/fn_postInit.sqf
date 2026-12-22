@@ -14,6 +14,8 @@
 
 ["initialize"] call BIS_fnc_loop;
 
+NRNC_antistasiCompat = isClass (missionConfigFile/"A3A");
+
 NRNC_events = [];
 NRNC_currentGroup = objNull;
 
