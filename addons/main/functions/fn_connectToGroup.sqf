@@ -296,19 +296,31 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                         private _planningMode = _expectedDestinationData select 1;
                         if (!(_planningMode in ["LEADER PLANNED", "VEHICLE PLANNED"])) exitWith {};
 
-                        private _movingMessage = [];
-                        private _highlight = player isEqualTo _driver;
+                        private _text = "";
                         private _position = _expectedDestinationData select 0;
-                        private _distanceDirectionMessage = [_unit, _position, false] call NRNC_fnc_getDistanceDirectionMessage;
+                        private _distanceMessage = [_unit, _position] call NRNC_fnc_getDistanceOrGrid;
+                        private _reportAsGrid = _distanceMessage select 1;
+                        if (_reportAsGrid) then {
+                            _text = localize "str_a3__munit___move___grid___mgrid";
+                            _text = format[_text, groupId _driver, _distanceMessage];
+                        } else {
+                            private _distanceText = _distanceMessage select 0;
+                            private _directionText = [_unit, _position] call NRNC_fnc_getDirection;
 
-                        // TODO localize this better, the regex doesn't work for all languages
-                        private _moveText = localize "str_a3__munit___move____mgrpdir_1";
-                        _moveText = _moveText regexReplace [" - %4\.1", ""];
-                        _moveText = format[_moveText, groupId _driver];
+                            if (_distanceText isEqualTo "ZERO") then {
+                                _text = localize "str_a3__munit___move____mgrpdir_1";
+                                _text = _text regexReplace ["4\.1", "2"];
+                                _text = format[_text, groupId _driver, _directionText];
+                            } else {
+                                _text = localize "str_a3__munit___move____mgrpdis_abs____mgrpdir_1";
+                                _text = _text regexReplace ["3\.101", "2"];
+                                _text = _text regexReplace ["4\.1", "3"];
+                                _text = format[_text, groupId _driver, _distanceText, _directionText];
+                            };
+                        };
 
-                        _movingMessage pushBack _moveText;
-                        _movingMessage append _distanceDirectionMessage;
-                        [_unit, _highlight, _movingMessage, "SentFormPosAdvance"] call NRNC_fnc_queueSpeech;
+                        private _highlight = player isEqualTo _driver;
+                        [_unit, _highlight, [_text], "SentFormPosAdvance"] call NRNC_fnc_queueSpeech;
                     };
                 };
             };
@@ -326,16 +338,30 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
                     private _assignedTargetsMessage = [];
                     if (!_cancelTarget) then {
-                        private _distanceDirectionMessage = [_unit, getPos _currentVehicleTargetCommand, true] call NRNC_fnc_getDistanceDirectionMessage;
+                        private _text = "";
+                        private _targetPos = getPos _currentVehicleTargetCommand;
+                        private _distanceMessage = [_unit, _targetPos] call NRNC_fnc_getDistanceOrGrid;
+                        private _reportAsGrid = _distanceMessage select 1;
+                        if (_reportAsGrid) then {
+                            _text = localize "str_a3_target____1___grid___3";
+                            _text = _text regexReplace ["3", "2"];
+                            _text = format[_text, _targetDisplayName, _distanceMessage];
+                        } else {
+                            private _distanceText = _distanceMessage select 0;
+                            private _directionText = [_unit, _targetPos] call NRNC_fnc_getDirection;
 
+                            if (_distanceText isEqualTo "ZERO") then {
+                                _text = localize "str_a3_target____1____2";
+                                _text = format[_text, _targetDisplayName, _directionText];
+                            } else {
+                                _text = localize "str_a3_target____1____6_abs____7_cmps";
+                                _text = _text regexReplace ["6\.101", "2"];
+                                _text = _text regexReplace ["7\.101", "3"];
+                                _text = format[_text, _targetDisplayName, _distanceText, _directionText];
+                            };
+                        };
 
-                        // TODO localize this better, the regex doesn't work for all languages
-                        private _targetText = localize "str_a3_target____1____2";
-                        _targetText = _targetText regexReplace [" - %2", ""];
-                        _targetText = format [_targetText, _targetDisplayName];
-
-                        _assignedTargetsMessage pushBack _targetText;
-                        _assignedTargetsMessage append _distanceDirectionMessage;
+                        _assignedTargetsMessage = [_text];
                     };
 
                     private _gunner = gunner _vehicle;
@@ -567,8 +593,8 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                     private _highlight = _unit isEqualTo player;
 
                     private _text = localize "str_a3___1_1___heal____2";
-                    _text = _text regexReplace ["\.1| - %2", ""];
-                    _text = format [_text, _groupId];
+                    _text = _text regexReplace ["1\.1", "1"];
+                    _text = format [_text, _groupId, ""];
 
                     [_leader, _highlight, [_text], "SentCmdHealSomeone"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
@@ -586,10 +612,8 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 case "REPAIR VEHICLE": {
                     private _highlight = _unit isEqualTo player;
 
-                    // TODO localize this better, the regex doesn't work for all languages
                     private _text = localize "str_a3___1___repair____2";
-                    _text = _text regexReplace [" - %2", ""];
-                    _text = format [_text, _groupId];
+                    _text = format [_text, _groupId, ""];
 
                     [_leader, _highlight, [_text], "SentCmdRepair"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
@@ -597,10 +621,9 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 case "REFUEL": {
                     private _highlight = _unit isEqualTo player;
 
-                    // TODO localize this better, the regex doesn't work for all languages
                     private _text = localize "str_a3___1_1___refuel_vehicle____2____3";
-                    _text = _text regexReplace ["%\.1| - %2 - %3", ""];
-                    _text = format [_text, _groupId];
+                    _text = _text regexReplace ["1\.1", "1"];
+                    _text = format [_text, _groupId, "", ""];
 
                     [_leader, _highlight, [_text], "SentCmdRefuel"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
@@ -608,10 +631,9 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 case "REARM": {
                     private _highlight = _unit isEqualTo player;
 
-                    // TODO localize this better, the regex doesn't work for all languages
                     private _text = localize "str_a3___1_1___rearm____2____3";
-                    _text = _text regexReplace ["%\.1| - %2 - %3", ""];
-                    _text = format [_text, _groupId];
+                    _text = _text regexReplace ["1\.1", "1"];
+                    _text = format [_text, _groupId, "", ""];
 
                     [_leader, _highlight, [_text], "SentCmdRearm"] call NRNC_fnc_queueSpeech;
                     [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
@@ -619,10 +641,9 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 case "SUPPORT": {
                     private _highlight = _unit isEqualTo player;
 
-                    // TODO localize this better, the regex doesn't work for all languages
                     private _text = localize "str_a3___1_1___get_support____2____3";
-                    _text = _text regexReplace ["\.1| - %2 - %3", ""];
-                    _text = format [_text, _groupId];
+                    _text = _text regexReplace ["1\.1", "1"];
+                    _text = format [_text, _groupId, "", ""];
 
                     [_leader, _highlight, [_text], "SentCmdSupport"] call NRNC_fnc_queueSpeech;
                 };
@@ -790,18 +811,32 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
             _orderPrefix = [_moving] call NRNC_fnc_getOrderPrefixMessage;
         };
 
-        private _highlight = ((!_allMove) && (player in _moving));
+        private _text = "";
         private _position = _expectedDestinationData select 0;
-        private _distanceDirectionMessage = [_leader, _position, false] call NRNC_fnc_getDistanceDirectionMessage;
+        private _distanceMessage = [_leader, _position] call NRNC_fnc_getDistanceOrGrid;
+        private _reportAsGrid = _distanceMessage select 1;
+        if (_reportAsGrid) then {
+            _text = localize "str_a3__munit___move___grid___mgrid";
+            _text = format[_text, _orderPrefix, _distanceMessage];
+        } else {
+            private _distanceText = _distanceMessage select 0;
+            private _directionText = [_leader, _position] call NRNC_fnc_getDirection;
 
-        // TODO localize this better, the regex doesn't work for all languages
-        private _moveText = localize "str_a3__munit___move____mgrpdir_1";
-        _moveText = _moveText regexReplace [" - %4\.1", ""];
-        _moveText = format[_moveText, _orderPrefix];
+            if (_distanceText isEqualTo "ZERO") then {
+                _text = localize "str_a3__munit___move____mgrpdir_1";
+                _text = _text regexReplace ["4\.1", "2"];
+                _text = format[_text, _orderPrefix, _directionText];
+            } else {
+                _text = localize "str_a3__munit___move____mgrpdis_abs____mgrpdir_1";
+                _text = _text regexReplace ["3\.101", "2"];
+                _text = _text regexReplace ["4\.1", "3"];
+                _text = format[_text, _orderPrefix, _distanceText, _directionText];
+            };
+        };
 
-        _movingMessage pushBack _moveText;
-        _movingMessage append _distanceDirectionMessage;
-        [_leader, _highlight, _movingMessage, "SentFormPosAdvance"] call NRNC_fnc_queueSpeech;
+        private _highlight = ((!_allMove) && (player in _moving));
+
+        [_leader, _highlight, [_text], "SentFormPosAdvance"] call NRNC_fnc_queueSpeech;
     };
 
     if (_gettingIn isNotEqualTo []) then {
@@ -891,27 +926,52 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
         private _leaderInCombat = behaviour _leader isEqualTo "COMBAT";
 
         private _text = "";
+        private _targetPosition = getPos _assignedTarget;
 
-        // TODO localize this better, the regex doesn't work for all languages
         if (_leaderInCombat) then {
-            _text = localize "str_a3___1___engage_____2";
-            _text = _text regexReplace [" %2", ""];
-            _text = format [_text, _orderPrefix];
+            private _distanceMessage = [_leader, _targetPosition] call NRNC_fnc_getDistanceOrGrid;
+            private _reportAsGrid = _distanceMessage select 1;
+            if (_reportAsGrid) then {
+                _text = localize "str_a3___1___engage_____2___grid___4";
+                _text = _text regexReplace ["4", "3"];
+                _text = format[_text, _orderPrefix, _targetDisplayName, _distanceMessage];
+            } else {
+                private _distanceText = _distanceMessage select 0;
+                private _directionText = [_leader, _targetPosition] call NRNC_fnc_getDirection;
+
+                if (_distanceText isEqualTo "ZERO") then {
+                    _text = localize "str_a3___1___engage_____2";
+                    _text = format[_text, _orderPrefix, _targetDisplayName];
+                } else {
+                    _text = localize "str_a3___1___engage_____2____6";
+                    _text = _text regexReplace ["6", "3"];
+                    _text = format[_text, _orderPrefix, _targetDisplayName, _directionText];
+                };
+            };
         } else {
-            _text = localize "str_a3___1___target_____2";
-            _text = _text regexReplace [" %2", ""];
-            _text = format [_text, _orderPrefix];
+            private _distanceMessage = [_leader, _targetPosition] call NRNC_fnc_getDistanceOrGrid;
+            private _reportAsGrid = _distanceMessage select 1;
+            if (_reportAsGrid) then {
+                _text = localize "str_a3___1___target_____2___grid___4";
+                _text = _text regexReplace ["4", "3"];
+                _text = format[_text, _orderPrefix, _targetDisplayName, _distanceMessage];
+            } else {
+                private _distanceText = _distanceMessage select 0;
+                private _directionText = [_leader, _targetPosition] call NRNC_fnc_getDirection;
+
+                if (_distanceText isEqualTo "ZERO") then {
+                    _text = localize "str_a3___1___target_____2";
+                    _text = format[_text, _orderPrefix, _targetDisplayName];
+                } else {
+                    _text = localize "str_a3___1___target_____2____6";
+                    _text = _text regexReplace ["6", "3"];
+                    _text = format[_text, _orderPrefix, _targetDisplayName, _directionText];
+                };
+            };
         };
 
-        private _distanceDirectionMessage = [_leader, getPos _assignedTarget, true] call NRNC_fnc_getDistanceDirectionMessage;
-
-        private _assignedTargetsMessage = [];
-        _assignedTargetsMessage pushBack _text;
-        _assignedTargetsMessage pushBack _targetDisplayName;
-        _assignedTargetsMessage append _distanceDirectionMessage;
-        
         private _highlight = player in _assignedTargets;
-        [_leader, _highlight, _assignedTargetsMessage, "SentWatchTgt"] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight, [_text], "SentWatchTgt"] call NRNC_fnc_queueSpeech;
 
         if (_assignedTarget in NRNC_newContactReport) then {
             NRNC_newContactReport resize 0;
@@ -1017,17 +1077,34 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 _reportingUnit = _unit;
             };
         } forEach _units;
-
-        private _distanceDirectionMessage = [_reportingUnit, getPos _target, false] call NRNC_fnc_getDistanceDirectionMessage;
-
-        private _text = localize "str_a3_contact____etargets";
-        _text = _text regexReplace ["2", "1"];
-        _text = format [_text, _targetDisplayName];
         
-        private _contactMessage = [_text];
-        _contactMessage append _distanceDirectionMessage;
+        private _text = "";
+        private _contactPos = getPos _target;
+        private _distanceMessage = [_reportingUnit, _contactPos] call NRNC_fnc_getDistanceOrGrid;
+        private _reportAsGrid = _distanceMessage select 1;
+        if (_reportAsGrid) then {
+            _text = localize "str_a3_contact____etargets___grid___egrid";
+            _text = _text regexReplace ["2", "1"];
+            _text = _text regexReplace ["3", "2"];
+            _text = format[_text, _targetDisplayName, _distanceMessage];
+        } else {
+            private _distanceText = _distanceMessage select 0;
+            private _directionText = [_reportingUnit, _contactPos] call NRNC_fnc_getDirection;
 
-        [_reportingUnit, false, _contactMessage, "SentEnemyContact"] call NRNC_fnc_queueSpeech;
+            if (_distanceText isEqualTo "ZERO") then {
+                _text = localize "str_a3_contact____etargets";
+                _text = _text regexReplace ["2", "1"];
+                _text = format[_text, _targetDisplayName];
+            } else {
+                _text = localize "str_a3_contact____etargets____esenderdis_abs____esenderdir_1";
+                _text = _text regexReplace ["2", "1"];
+                _text = _text regexReplace ["7\.101", "2"];
+                _text = _text regexReplace ["8\.1", "3"];
+                _text = format[_text, _targetDisplayName, _distanceText, _directionText];
+            };
+        };
+
+        [_reportingUnit, false, [_text], "SentEnemyContact"] call NRNC_fnc_queueSpeech;
         NRNC_newContactReport deleteAt 0;
 
         NRNC_nextContactReportUpdate = time + CONTACT_REPORT_RATE;
