@@ -158,7 +158,9 @@ addUserActionEventHandler ["fire", "Activate", {
     private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
     if (!_processCommandSpeech) exitWith {};
 
-	private _vehicle = vehicle player;
+	private _vehicle = objectParent player;
+    if (isNull _vehicle) exitWith {};
+
 	private _weapon = _vehicle currentWeaponTurret [0];
 	private _autoFire = getNumber(configFile >> "CfgWeapons" >> _weapon >> "autoFire");
 

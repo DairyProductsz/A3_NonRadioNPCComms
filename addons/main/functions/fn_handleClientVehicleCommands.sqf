@@ -2,7 +2,7 @@
 	Author: DairyProductsz
 
 	Description:
-		Check and return whether the player is the effective commander of a vehicle, for vehicle commander voicelines.
+		Check and return whether the player should say vehicle commander voicelines for input.
 
 	Parameter(s):
 		None.
@@ -16,11 +16,9 @@
 
 
 private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
-private _vehicle = vehicle player;
-private _inVehicle = _vehicle isNotEqualTo player;
+private _vehicle = objectParent player;
+private _inVehicle = !(isNull _vehicle);
 private _effectiveCommander = effectiveCommander _vehicle;
 private _driver = driver _vehicle;
-private _isEffectiveCommander = (_driver isNotEqualTo _effectiveCommander) && (player isEqualTo _effectiveCommander);
-
-private _doLines = _canQueueSubtitles && _isEffectiveCommander;
+private _doLines = _canQueueSubtitles && (player isEqualTo _effectiveCommander) && (_driver isNotEqualTo objNull) && (_driver isNotEqualTo _effectiveCommander);
 _doLines;

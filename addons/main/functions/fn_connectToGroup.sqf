@@ -164,9 +164,9 @@ private _handlerGetOut = player addEventHandler ["GetOutMan", _getOutEvent];
 NRNC_events pushBack [player, "GetInMan", _handlerGetIn];
 NRNC_events pushBack [player, "GetOutMan", _handlerGetOut];
 
-private _vehicle = vehicle player;
-private _unitInVehicle = _vehicle isNotEqualTo player;
-if (_unitInVehicle) then {
+private _vehicle = objectParent player;
+private _inVehicle = !(isNull _vehicle);
+if (_inVehicle) then {
     [player, "", _vehicle, ""] call _getInEvent;
 };
 
@@ -194,65 +194,64 @@ if (_unitInVehicle) then {
             _unit setVariable ["handleVehicleSpeaker", false];
         };
 
-        private _vehicle = vehicle _unit;
-        private _unitInVehicle = _vehicle isNotEqualTo _unit;
+        private _vehicle = objectParent _unit;
+        private _inVehicle = !(isNull _vehicle);
 
-        if (!_unitInVehicle) then { continue };
+        if (!_inVehicle) then { continue };
 
-        private _effectiveCommander = effectiveCommander _vehicle;
-        private _driver = driver _vehicle;
-        private _isEffectiveCommander = (_driver isNotEqualTo _effectiveCommander) && (_unit isEqualTo _effectiveCommander);
+        private _isEffectiveCommander = _unit isEqualTo (effectiveCommander _vehicle);
         if (_isEffectiveCommander) then {
             private _vehicleMoveInfo = vehicleMoveInfo _vehicle;
-            private _moveInfo = _vehicleMoveInfo select 0;
-            private _prevVehicleMoveCommand = _unit getVariable ["prevVehicleMoveCommand", ""];
+            private _currentVehicleMoveCommand = _vehicleMoveInfo select 0;
 
-            private _currentVehicleMoveCommand = _moveInfo;
+            private _prevVehicleMoveCommand = _unit getVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
             if (_currentVehicleMoveCommand isNotEqualTo _prevVehicleMoveCommand) then {
                 _unit setVariable ["prevVehicleMoveCommand", _currentVehicleMoveCommand];
 
-                if (_canQueueSubtitles) then {
-                    private _highlight = player isEqualTo (_driver);
+                if (!_canQueueSubtitles) exitWith {};
 
-                    if (_currentVehicleMoveCommand isEqualTo "FORMATION") exitWith {
-                        private _text = localize "str_a3_keep_formation";
-                        [_unit, _highlight, [_text], "VehicleJoin"] call NRNC_fnc_queueSpeech;
-                    };
-                    if (_currentVehicleMoveCommand isEqualTo "STOP") exitWith {
-                        private _text = localize "str_a3_stop";
-                        [_unit, _highlight, [_text], "VehicleStop"] call NRNC_fnc_queueSpeech;
-                    };
-                    if ((_currentVehicleMoveCommand isEqualTo "MOVE") && (_driver isNotEqualTo objNull)) exitWith {
-                        private _expectedDestinationData = expectedDestination _driver;
-                        private _planningMode = _expectedDestinationData select 1;
-                        if (!(_planningMode in ["LEADER PLANNED", "VEHICLE PLANNED"])) exitWith {};
+                private _driver = driver _vehicle;
+                if (_driver isEqualTo objNull) exitWith {};
+                if (_unit isEqualTo _driver) exitWith {};
+                
+                private _highlight = player isEqualTo (_driver);
+                if (_currentVehicleMoveCommand isEqualTo "FORMATION") exitWith {
+                    private _text = localize "str_a3_keep_formation";
+                    [_unit, _highlight, [_text], "VehicleJoin"] call NRNC_fnc_queueSpeech;
+                };
+                if (_currentVehicleMoveCommand isEqualTo "STOP") exitWith {
+                    private _text = localize "str_a3_stop";
+                    [_unit, _highlight, [_text], "VehicleStop"] call NRNC_fnc_queueSpeech;
+                };
+                if (_currentVehicleMoveCommand isEqualTo "MOVE") exitWith {
+                    private _expectedDestinationData = expectedDestination _driver;
+                    private _planningMode = _expectedDestinationData select 1;
+                    if (!(_planningMode in ["LEADER PLANNED", "VEHICLE PLANNED"])) exitWith {};
 
-                        private _text = "";
-                        private _position = _expectedDestinationData select 0;
-                        private _distanceMessage = [_unit, _position] call NRNC_fnc_getDistanceOrGrid;
-                        private _reportAsGrid = _distanceMessage select 1;
-                        if (_reportAsGrid) then {
-                            _text = localize "str_a3__munit___move___grid___mgrid";
-                            _text = format[_text, groupId _driver, _distanceMessage];
+                    private _text = "";
+                    private _position = _expectedDestinationData select 0;
+                    private _distanceMessage = [_unit, _position] call NRNC_fnc_getDistanceOrGrid;
+                    private _distanceText = _distanceMessage select 0;
+                    private _reportAsGrid = _distanceMessage select 1;
+                    if (_reportAsGrid) then {
+                        _text = localize "str_a3__munit___move___grid___mgrid";
+                        _text = format[_text, groupId _driver, _distanceText];
+                    } else {
+                        private _directionText = [_unit, _position] call NRNC_fnc_getDirection;
+                        if (_distanceText isEqualTo "ZERO") then {
+                            _text = localize "str_a3__munit___move____mgrpdir_1";
+                            _text = _text regexReplace ["4\.1", "2"];
+                            _text = format[_text, groupId _driver, _directionText];
                         } else {
-                            private _distanceText = _distanceMessage select 0;
-                            private _directionText = [_unit, _position] call NRNC_fnc_getDirection;
-
-                            if (_distanceText isEqualTo "ZERO") then {
-                                _text = localize "str_a3__munit___move____mgrpdir_1";
-                                _text = _text regexReplace ["4\.1", "2"];
-                                _text = format[_text, groupId _driver, _directionText];
-                            } else {
-                                _text = localize "str_a3__munit___move____mgrpdis_abs____mgrpdir_1";
-                                _text = _text regexReplace ["3\.101", "2"];
-                                _text = _text regexReplace ["4\.1", "3"];
-                                _text = format[_text, groupId _driver, _distanceText, _directionText];
-                            };
+                            _text = localize "str_a3__munit___move____mgrpdis_abs____mgrpdir_1";
+                            _text = _text regexReplace ["3\.101", "2"];
+                            _text = _text regexReplace ["4\.1", "3"];
+                            _text = format[_text, groupId _driver, _distanceText, _directionText];
                         };
-
-                        private _highlight = player isEqualTo _driver;
-                        [_unit, _highlight, [_text], "SentFormPosAdvance"] call NRNC_fnc_queueSpeech;
                     };
+
+                    private _highlight = player isEqualTo _driver;
+                    [_unit, _highlight, [_text], "SentFormPosAdvance"] call NRNC_fnc_queueSpeech;
                 };
             };
 
@@ -261,79 +260,82 @@ if (_unitInVehicle) then {
             if (_currentVehicleTargetCommand isNotEqualTo _prevVehicleTargetCommand) then {
                 _unit setVariable ["prevVehicleTargetCommand", _currentVehicleTargetCommand];
 
-                if (_canQueueSubtitles) then {
-                    private _cancelTarget = _currentVehicleTargetCommand isEqualTo objNull;
+                if (!_canQueueSubtitles) exitWith {};
 
-                    private _targetDisplayName = [configOf _currentVehicleTargetCommand] call BIS_fnc_displayName;
-                    if (_targetDisplayName isEqualTo "suppressTarget") exitWith {};
+                private _gunner = gunner _vehicle;
+                if (_gunner isEqualTo objNull) exitWith {};
+                if (_unit isEqualTo _gunner) exitWith {};
+                
+                private _highlight = player isEqualTo (_gunner);
+                private _cancelTarget = _currentVehicleTargetCommand isEqualTo objNull;
 
-                    private _assignedTargetsMessage = [];
-                    if (!_cancelTarget) then {
-                        private _text = "";
-                        private _targetPos = getPos _currentVehicleTargetCommand;
-                        private _distanceMessage = [_unit, _targetPos] call NRNC_fnc_getDistanceOrGrid;
-                        private _reportAsGrid = _distanceMessage select 1;
-                        if (_reportAsGrid) then {
-                            _text = localize "str_a3_target____1___grid___3";
-                            _text = _text regexReplace ["3", "2"];
-                            _text = format[_text, _targetDisplayName, _distanceMessage];
+                private _targetDisplayName = [configOf _currentVehicleTargetCommand] call BIS_fnc_displayName;
+                if (_targetDisplayName isEqualTo "suppressTarget") exitWith {};
+
+                private _assignedTargetsMessage = [];
+                if (!_cancelTarget) then {
+                    private _text = "";
+                    private _targetPos = getPos _currentVehicleTargetCommand;
+                    private _distanceMessage = [_unit, _targetPos] call NRNC_fnc_getDistanceOrGrid;
+                    private _distanceText = _distanceMessage select 0;
+                    private _reportAsGrid = _distanceMessage select 1;
+                    if (_reportAsGrid) then {
+                        _text = localize "str_a3_target____1___grid___3";
+                        _text = _text regexReplace ["3", "2"];
+                        _text = format[_text, _targetDisplayName, _distanceText];
+                    } else {
+                        private _directionText = [_unit, _targetPos] call NRNC_fnc_getDirection;
+
+                        if (_distanceText isEqualTo "ZERO") then {
+                            _text = localize "str_a3_target____1____2";
+                            _text = format[_text, _targetDisplayName, _directionText];
                         } else {
-                            private _distanceText = _distanceMessage select 0;
-                            private _directionText = [_unit, _targetPos] call NRNC_fnc_getDirection;
-
-                            if (_distanceText isEqualTo "ZERO") then {
-                                _text = localize "str_a3_target____1____2";
-                                _text = format[_text, _targetDisplayName, _directionText];
-                            } else {
-                                _text = localize "str_a3_target____1____6_abs____7_cmps";
-                                _text = _text regexReplace ["6\.101", "2"];
-                                _text = _text regexReplace ["7\.101", "3"];
-                                _text = format[_text, _targetDisplayName, _distanceText, _directionText];
-                            };
+                            _text = localize "str_a3_target____1____6_abs____7_cmps";
+                            _text = _text regexReplace ["6\.101", "2"];
+                            _text = _text regexReplace ["7\.101", "3"];
+                            _text = format[_text, _targetDisplayName, _distanceText, _directionText];
                         };
-
-                        _assignedTargetsMessage = [_text];
                     };
 
-                    private _gunner = gunner _vehicle;
-                    private _highlight = player isEqualTo (_gunner);
-
-                    private _directSayConfig = ["VehicleWatchTgt", "VehicleNoTarget"] select (_cancelTarget);
-                    [_unit, _highlight, _assignedTargetsMessage, _directSayConfig] call NRNC_fnc_queueSpeech;
+                    _assignedTargetsMessage = [_text];
                 };
+
+                private _directSayConfig = ["VehicleWatchTgt", "VehicleNoTarget"] select (_cancelTarget);
+                [_unit, _highlight, _assignedTargetsMessage, _directSayConfig] call NRNC_fnc_queueSpeech;
             };
 
             private _currentVehicleFuel = fuel _vehicle;
-            private _prevVehicleFuel = _unit getVariable ["prevVehicleFuel", 1];
+            private _prevVehicleFuel = _unit getVariable ["prevVehicleFuel", _currentVehicleFuel];
             if (_currentVehicleFuel isNotEqualTo _prevVehicleFuel) then {
                 _unit setVariable ["prevVehicleFuel", _currentVehicleFuel];
 
-                if (_canQueueSubtitles) then {
-                    if ((_prevVehicleFuel >= LOW_FUEL_CALLOUT) && (_currentVehicleFuel < LOW_FUEL_CALLOUT)) then {
-                        private _text = localize "str_a3_low_fuel";
-                        [_unit, false, [_text], "SentFuelLow"] call NRNC_fnc_queueSpeech;
-                    } else {
-                        if ((_prevVehicleFuel >= NO_FUEL_CALLOUT) && (_currentVehicleFuel < NO_FUEL_CALLOUT)) then {
-                            private _text = localize "str_a3_no_fuel";
-                            [_unit, false, [_text], "SentFuelCritical"] call NRNC_fnc_queueSpeech;
-                        };
+                if (!_canQueueSubtitles) exitWith {};
+
+                if ((_prevVehicleFuel >= LOW_FUEL_CALLOUT) && (_currentVehicleFuel < LOW_FUEL_CALLOUT)) then {
+                    private _text = localize "str_a3_low_fuel";
+                    [_unit, false, [_text], "SentFuelLow"] call NRNC_fnc_queueSpeech;
+                } else {
+                    if ((_prevVehicleFuel >= NO_FUEL_CALLOUT) && (_currentVehicleFuel < NO_FUEL_CALLOUT)) then {
+                        private _text = localize "str_a3_no_fuel";
+                        [_unit, false, [_text], "SentFuelCritical"] call NRNC_fnc_queueSpeech;
                     };
                 };
             };
 
             private _currentVehicleManualFire = isManualFire _vehicle;
-            private _prevVehicleManualFire = _unit getVariable ["prevVehicleManualFire", false];
+            private _prevVehicleManualFire = _unit getVariable ["prevVehicleManualFire", _currentVehicleManualFire];
             if (_currentVehicleManualFire isNotEqualTo _prevVehicleManualFire) then {
                 _unit setVariable ["prevVehicleManualFire", _currentVehicleManualFire];
 
-                if (_canQueueSubtitles) then {
-                    private _gunner = gunner _vehicle;
-                    private _highlight = player isEqualTo (_gunner);
+                if (!_canQueueSubtitles) exitWith {};
 
-                    private _directSayConfig = ["VehicleCancelManualFire", "VehicleManualFire"] select (_currentVehicleManualFire);
-                    private _text = [localize "str_a3_cancel_manual_fire", localize "str_a3_manual_fire"] select (_currentVehicleManualFire);
-                    [_unit, _highlight, [_text], _directSayConfig] call NRNC_fnc_queueSpeech;
-                };
+                private _gunner = gunner _vehicle;
+                if (_gunner isEqualTo objNull) exitWith {};
+                private _highlight = player isEqualTo (_gunner);
+
+                private _directSayConfig = ["VehicleCancelManualFire", "VehicleManualFire"] select (_currentVehicleManualFire);
+                private _text = [localize "str_a3_cancel_manual_fire", localize "str_a3_manual_fire"] select (_currentVehicleManualFire);
+                [_unit, _highlight, [_text], _directSayConfig] call NRNC_fnc_queueSpeech;
             };
         };
 
@@ -779,12 +781,12 @@ if (_unitInVehicle) then {
         private _text = "";
         private _position = _expectedDestinationData select 0;
         private _distanceMessage = [_leader, _position] call NRNC_fnc_getDistanceOrGrid;
+        private _distanceText = _distanceMessage select 0;
         private _reportAsGrid = _distanceMessage select 1;
         if (_reportAsGrid) then {
             _text = localize "str_a3__munit___move___grid___mgrid";
-            _text = format[_text, _orderPrefix, _distanceMessage];
+            _text = format[_text, _orderPrefix, _distanceText];
         } else {
-            private _distanceText = _distanceMessage select 0;
             private _directionText = [_leader, _position] call NRNC_fnc_getDirection;
 
             if (_distanceText isEqualTo "ZERO") then {
@@ -895,13 +897,13 @@ if (_unitInVehicle) then {
 
         if (_leaderInCombat) then {
             private _distanceMessage = [_leader, _targetPosition] call NRNC_fnc_getDistanceOrGrid;
+            private _distanceText = _distanceMessage select 0;
             private _reportAsGrid = _distanceMessage select 1;
             if (_reportAsGrid) then {
                 _text = localize "str_a3___1___engage_____2___grid___4";
                 _text = _text regexReplace ["4", "3"];
-                _text = format[_text, _orderPrefix, _targetDisplayName, _distanceMessage];
+                _text = format[_text, _orderPrefix, _targetDisplayName, _distanceText];
             } else {
-                private _distanceText = _distanceMessage select 0;
                 private _directionText = [_leader, _targetPosition] call NRNC_fnc_getDirection;
 
                 if (_distanceText isEqualTo "ZERO") then {
@@ -915,13 +917,13 @@ if (_unitInVehicle) then {
             };
         } else {
             private _distanceMessage = [_leader, _targetPosition] call NRNC_fnc_getDistanceOrGrid;
+            private _distanceText = _distanceMessage select 0;
             private _reportAsGrid = _distanceMessage select 1;
             if (_reportAsGrid) then {
                 _text = localize "str_a3___1___target_____2___grid___4";
                 _text = _text regexReplace ["4", "3"];
-                _text = format[_text, _orderPrefix, _targetDisplayName, _distanceMessage];
+                _text = format[_text, _orderPrefix, _targetDisplayName, _distanceText];
             } else {
-                private _distanceText = _distanceMessage select 0;
                 private _directionText = [_leader, _targetPosition] call NRNC_fnc_getDirection;
 
                 if (_distanceText isEqualTo "ZERO") then {
@@ -1046,14 +1048,14 @@ if (_unitInVehicle) then {
         private _text = "";
         private _contactPos = getPos _target;
         private _distanceMessage = [_reportingUnit, _contactPos] call NRNC_fnc_getDistanceOrGrid;
+        private _distanceText = _distanceMessage select 0;
         private _reportAsGrid = _distanceMessage select 1;
         if (_reportAsGrid) then {
             _text = localize "str_a3_contact____etargets___grid___egrid";
             _text = _text regexReplace ["2", "1"];
             _text = _text regexReplace ["3", "2"];
-            _text = format[_text, _targetDisplayName, _distanceMessage];
+            _text = format[_text, _targetDisplayName, _distanceText];
         } else {
-            private _distanceText = _distanceMessage select 0;
             private _directionText = [_reportingUnit, _contactPos] call NRNC_fnc_getDirection;
 
             if (_distanceText isEqualTo "ZERO") then {
@@ -1105,8 +1107,8 @@ if (_unitInVehicle) then {
             private _message = _nextSpeechData select 3;
             private _directSayFallback = _nextSpeechData select 4;
 
-            private _vehicle = vehicle _unit;
-            private _inVehicle = _vehicle isNotEqualTo _unit;
+            private _vehicle = objectParent _unit;
+            private _inVehicle = !(isNull _vehicle);
             private _showSubtitle = _message isNotEqualTo [];
 
             private _finalMessage = [];

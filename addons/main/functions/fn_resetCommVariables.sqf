@@ -17,9 +17,9 @@
 
 params ["_unit"];
 
-private _vehicle = vehicle _unit;
-private _unitInVehicle = _vehicle isNotEqualTo _unit;
-if (_unitInVehicle) then {
+private _vehicle = objectParent _unit;
+private _inVehicle = !(isNull _vehicle);
+if (_inVehicle) then {
     private _effectiveCommander = effectiveCommander _vehicle;
     private _driver = driver _vehicle;
     private _isEffectiveCommander = (_driver isNotEqualTo _effectiveCommander) && (_unit isEqualTo _effectiveCommander);
@@ -39,8 +39,6 @@ if (_unitInVehicle) then {
         private _currentVehicleManualFire = isManualFire _vehicle;
         _unit setVariable ["prevVehicleManualFire", _currentVehicleManualFire];
     };
-} else {
-    _unit setVariable ["prevVehicleMoveCommand", "FORMATION"];
 };
 
 private _currentBehaviour = combatBehaviour _unit;

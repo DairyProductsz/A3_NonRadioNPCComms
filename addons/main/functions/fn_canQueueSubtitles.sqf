@@ -18,8 +18,8 @@
 
 private _clientHasRadio = (player getSlotItemName RADIO_SLOT) isNotEqualTo "";
 if (!_clientHasRadio) then {
-	private _vehicle = vehicle player;
-	private _inVehicle = _vehicle isNotEqualTo player;
+	private _vehicle = objectParent player;
+	private _inVehicle = !(isNull _vehicle);
 	if (_inVehicle) then {
 		private _vehicleConfig = configOf _vehicle;
 		private _enableRadio = getNumber(_vehicleConfig >> "enableRadio");
