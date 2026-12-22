@@ -208,38 +208,38 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
     }];
     NRNC_events pushBack [_unit, "Fired", _handlerUnitFiring];
 
-    private _getInEvent = {
-        params ["_unit", "_role", "_vehicle", "_turret"];
-        private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
-        if (_canQueueSubtitles) then {
-            _unit setVariable ["originalSpeaker", speaker _unit];
-            _unit setSpeaker "novoice";
-        };
-    };
-
-    private _getOutEvent = {
-        params ["_unit", "_role", "_vehicle", "_turret", "_isEject"];
-        private _speaker = speaker _unit; // Incase another script sets speaker
-        if (_speaker isEqualTo "novoice") then {
-            private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
-            _unit setSpeaker _originalSpeaker;
-            _unit setVariable ["handleVehicleSpeaker", false];
-        };
-    };
-
-    private _handlerGetIn = _unit addEventHandler ["GetInMan", _getInEvent];
-    private _handlerGetOut = _unit addEventHandler ["GetOutMan", _getOutEvent];
-    NRNC_events pushBack [_unit, "GetInMan", _handlerGetIn];
-    NRNC_events pushBack [_unit, "GetOutMan", _handlerGetOut];
-
-    private _vehicle = vehicle _unit;
-    private _unitInVehicle = _vehicle isNotEqualTo _unit;
-    if (_unitInVehicle) then {
-        [_unit, "", _vehicle, ""] call _getInEvent;
-    };
-
     [_unit] call NRNC_fnc_resetCommVariables;
 } forEach units NRNC_currentGroup;
+
+private _getInEvent = {
+    params ["_unit", "_role", "_vehicle", "_turret"];
+    private _canQueueSubtitles = call NRNC_fnc_canQueueSubtitles;
+    if (_canQueueSubtitles) then {
+        _unit setVariable ["originalSpeaker", speaker _unit];
+        _unit setSpeaker "novoice";
+    };
+};
+
+private _getOutEvent = {
+    params ["_unit", "_role", "_vehicle", "_turret", "_isEject"];
+    private _speaker = speaker _unit; // Incase another script sets speaker
+    if (_speaker isEqualTo "novoice") then {
+        private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
+        _unit setSpeaker _originalSpeaker;
+        _unit setVariable ["handleVehicleSpeaker", false];
+    };
+};
+
+private _handlerGetIn = player addEventHandler ["GetInMan", _getInEvent];
+private _handlerGetOut = player addEventHandler ["GetOutMan", _getOutEvent];
+NRNC_events pushBack [player, "GetInMan", _handlerGetIn];
+NRNC_events pushBack [player, "GetOutMan", _handlerGetOut];
+
+private _vehicle = vehicle player;
+private _unitInVehicle = _vehicle isNotEqualTo player;
+if (_unitInVehicle) then {
+    [player, "", _vehicle, ""] call _getInEvent;
+};
 
 // Main loop
 
@@ -286,10 +286,12 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                     private _highlight = player isEqualTo (_driver);
 
                     if (_currentVehicleMoveCommand isEqualTo "FORMATION") exitWith {
-                        [_unit, _highlight, [], "VehicleJoin"] call NRNC_fnc_queueSpeech;
+                        private _text = localize "str_a3_keep_formation";
+                        [_unit, _highlight, [_text], "VehicleJoin"] call NRNC_fnc_queueSpeech;
                     };
                     if (_currentVehicleMoveCommand isEqualTo "STOP") exitWith {
-                        [_unit, _highlight, [], "VehicleStop"] call NRNC_fnc_queueSpeech;
+                        private _text = localize "str_a3_stop";
+                        [_unit, _highlight, [_text], "VehicleStop"] call NRNC_fnc_queueSpeech;
                     };
                     if ((_currentVehicleMoveCommand isEqualTo "MOVE") && (_driver isNotEqualTo objNull)) exitWith {
                         private _expectedDestinationData = expectedDestination _driver;
@@ -379,10 +381,12 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
                 if (_canQueueSubtitles) then {
                     if ((_prevVehicleFuel >= LOW_FUEL_CALLOUT) && (_currentVehicleFuel < LOW_FUEL_CALLOUT)) then {
-                        [_unit, false, [], "SentFuelLow"] call NRNC_fnc_queueSpeech;
+                        private _text = localize "str_a3_low_fuel";
+                        [_unit, false, [_text], "SentFuelLow"] call NRNC_fnc_queueSpeech;
                     } else {
                         if ((_prevVehicleFuel >= NO_FUEL_CALLOUT) && (_currentVehicleFuel < NO_FUEL_CALLOUT)) then {
-                            [_unit, false, [], "SentFuelCritical"] call NRNC_fnc_queueSpeech;
+                            private _text = localize "str_a3_no_fuel";
+                            [_unit, false, [_text], "SentFuelCritical"] call NRNC_fnc_queueSpeech;
                         };
                     };
                 };
@@ -398,12 +402,13 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                     private _highlight = player isEqualTo (_gunner);
 
                     private _directSayConfig = ["VehicleCancelManualFire", "VehicleManualFire"] select (_currentVehicleManualFire);
-                    [_unit, _highlight, [], _directSayConfig] call NRNC_fnc_queueSpeech;
+                    private _text = [localize "str_a3_cancel_manual_fire", localize "str_a3_manual_fire"] select (_currentVehicleManualFire);
+                    [_unit, _highlight, [_text], _directSayConfig] call NRNC_fnc_queueSpeech;
                 };
             };
         };
 
-        if (_handleVehicleSpeaker || _canQueueSubtitlesChanged) then {
+        if ((_handleVehicleSpeaker || _canQueueSubtitlesChanged) && (_unit isEqualTo player)) then {
             private _speaker = speaker _unit;
             private _speakerChanged = _speaker isNotEqualTo "novoice"; // Incase another script changes speaker
             if (_canQueueSubtitles) then {
@@ -1145,8 +1150,8 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
 
         private _unit = _nextSpeechData select 1;
         if (alive _unit && !_canQueueSubtitlesChanged) then {
-            private _playerSpeaking = _unit isEqualTo player;
-            private _highlight = (_nextSpeechData select 2) || _playerSpeaking;
+            private _isPlayer = _unit isEqualTo player;
+            private _highlight = (_nextSpeechData select 2) || _isPlayer;
             private _message = _nextSpeechData select 3;
             private _directSayFallback = _nextSpeechData select 4;
 
@@ -1157,7 +1162,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
             private _finalMessage = [];
 
             if (_showSubtitle) then {
-                if (_playerSpeaking) then {
+                if (_isPlayer) then {
                     _finalMessage = _message joinString "";
                 } else {
                     _finalMessage pushBack groupId _unit;
@@ -1166,7 +1171,7 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                     _finalMessage = _finalMessage joinString "";
                 };
 
-                if (_playerSpeaking || (player distance _unit <= NRNC_maxSubtitleRange)) then {
+                if (_isPlayer || (player distance _unit <= NRNC_maxSubtitleRange)) then {
                     if (_highlight) then {
                         _unit globalChat _finalMessage;
                     } else {
@@ -1175,13 +1180,13 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 };
             };
 
-            if (_inVehicle) then {
+            if (_inVehicle && _isPlayer) then {
                 private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
                 _unit setSpeaker _originalSpeaker;
                 _unit directSay _directSayFallback;
                 _unit setVariable ["handleVehicleSpeaker", true];
             } else {
-                if (!(_playerSpeaking || _showSubtitle)) then {
+                if (!(_isPlayer || _showSubtitle)) then {
                     _unit directSay _directSayFallback;
                 };
             };
