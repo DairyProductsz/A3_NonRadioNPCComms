@@ -637,7 +637,7 @@ if (_inVehicle) then {
             if (NRNC_antistasiCompat) then {
                 // Rough check for if A3A_fnc_chargewithSmoke called recently, which uses doTarget
                 private _a3aSmokeUsed = _unit getVariable ["smokeUsed",time - 1];
-                if ((_a3aSmokeUsed - 55) < time) exitWith {
+                if ((_a3aSmokeUsed - 55) > time) exitWith {
                     _cancel = true;
                 };
             };
