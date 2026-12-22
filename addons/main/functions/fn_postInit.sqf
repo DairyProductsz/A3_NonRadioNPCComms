@@ -100,7 +100,7 @@ addUserActionEventHandler ["commandLeft", "Activate", {
     private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
     if (!_processCommandSpeech) exitWith {};
 
-    [player, false, [], "VehicleLeft", 0.5] call NRNC_fnc_queueSpeech;
+    [player, false, [], "VehicleLeft"] call NRNC_fnc_queueSpeech;
 }];
 
 addUserActionEventHandler ["commandRight", "Activate", {
@@ -109,7 +109,7 @@ addUserActionEventHandler ["commandRight", "Activate", {
     private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
     if (!_processCommandSpeech) exitWith {};
 
-    [player, false, [], "VehicleRight", 0.5] call NRNC_fnc_queueSpeech;
+    [player, false, [], "VehicleRight"] call NRNC_fnc_queueSpeech;
 }];
 
 addUserActionEventHandler ["commandForward", "Activate", {
@@ -118,7 +118,7 @@ addUserActionEventHandler ["commandForward", "Activate", {
     private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
     if (!_processCommandSpeech) exitWith {};
 
-    [player, false, [], "VehicleForward", 0.5] call NRNC_fnc_queueSpeech;
+    [player, false, [], "VehicleForward"] call NRNC_fnc_queueSpeech;
 }];
 
 addUserActionEventHandler ["commandBack", "Activate", {
@@ -127,7 +127,7 @@ addUserActionEventHandler ["commandBack", "Activate", {
     private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
     if (!_processCommandSpeech) exitWith {};
 
-    [player, false, [], "VehicleBackward", 0.5] call NRNC_fnc_queueSpeech;
+    [player, false, [], "VehicleBackward"] call NRNC_fnc_queueSpeech;
 }];
 
 
@@ -137,7 +137,7 @@ addUserActionEventHandler ["commandFast", "Activate", {
     private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
     if (!_processCommandSpeech) exitWith {};
 
-    [player, false, [], "VehicleFaster", 0.5] call NRNC_fnc_queueSpeech;
+    [player, false, [], "VehicleFaster"] call NRNC_fnc_queueSpeech;
 }];
 
 addUserActionEventHandler ["commandSlow", "Activate", {
@@ -146,7 +146,7 @@ addUserActionEventHandler ["commandSlow", "Activate", {
     private _processCommandSpeech = call NRNC_fnc_handleClientVehicleCommands;
     if (!_processCommandSpeech) exitWith {};
 
-    [player, false, [], "VehicleSlower", 0.5] call NRNC_fnc_queueSpeech;
+    [player, false, [], "VehicleSlower"] call NRNC_fnc_queueSpeech;
 }];
 
 addUserActionEventHandler ["fire", "Activate", {
@@ -160,7 +160,7 @@ addUserActionEventHandler ["fire", "Activate", {
 	private _autoFire = getNumber(configFile >> "CfgWeapons" >> _weapon >> "autoFire");
 
 	if (_autoFire isEqualTo 0) then {
-		[player, false, [], "VehicleDirectFire", 0.5] call NRNC_fnc_queueSpeech;
+		[player, false, [], "VehicleDirectFire"] call NRNC_fnc_queueSpeech;
 	};
 }];
 

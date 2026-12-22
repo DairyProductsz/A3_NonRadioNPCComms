@@ -10,7 +10,6 @@
                     Even if this is false, messages can still be highlighted if the speaking unit is the player.
         2: ARRAY - Array holding list of items for the full message text. If it's an empty array, the unit is made to say the line defined by _directSayFallback.
         3: STRING - If the unit uses directSay instead of displaying a subtitle, it will use the radio config defined by this string.
-        4: NUMBER - Length in seconds for the message to play, for the queue.
 
 	Returns:
 		TRUE - Successful execution.
@@ -20,7 +19,7 @@
         private _groupId = groupId _subordinate;
         private _highlight = _subordinate isEqualTo player;
         private _message =  [_groupId, " - Patch yourself up"];
-        [_leader, _highlight, _message, "SentCmdHealSelf", 2] call NRNC_fnc_queueSpeech;
+        [_leader, _highlight, _message, "SentCmdHealSelf"] call NRNC_fnc_queueSpeech;
 */
 
 #define ONLY_SEND_IMMEDIATELY ["SentThrowingGrenade", "SentThrowingSmoke"]
