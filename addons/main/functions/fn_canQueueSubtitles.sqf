@@ -27,5 +27,5 @@ if (!_clientHasRadio) then {
 	};
 };
 
-private _canQueueSubtitles = (NRNC_maxSubtitleRange > 0) && (!_clientHasRadio);
+private _canQueueSubtitles = (NRNC_maxSubtitleRange > 0) && (!_clientHasRadio) && shownSubtitles;
 _canQueueSubtitles;
