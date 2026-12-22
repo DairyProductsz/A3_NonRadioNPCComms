@@ -31,4 +31,4 @@ Feel free to make an issue for any bugs you find or feature requests you have. I
 - The subtitles will not always show the full information that they normally do (e.g. Instead of "3 - Heal - SpecificSoldier" it will just be "3 - Heal -").
 - Sometimes for KIA and enemy contact reports, the wrong unit may be attributed with saying a subtitle. (However, the contents of the message will still be accurate)
 - Contact reports are subtitled pretty infrequently compared to the amount that the contact voicelines actually occur ingame.
-- If you're in a vehicle that doesn't have a radio, the voice lines will be very limited. For example, if issuing a move order in a vehicle, the unit will just say "Advance". However, a subtitle will still appear giving the full info needed for the move order.
+- Your voice lines will still be very limited when you're in a vehicle issuing orders. For example, if issuing a move order in a vehicle, you will just say "Advance". However, a subtitle will still appear giving the full information about the move order.
