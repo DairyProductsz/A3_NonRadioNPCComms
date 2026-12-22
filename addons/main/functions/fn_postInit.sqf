@@ -60,6 +60,7 @@ NRNC_speakingTimes = createHashMapFromArray [
     ["SentConfirmOther", 0.5],
     ["SentConfirmSuppress", 1],
     ["SentContact", 0.5],
+    ["SentCmdDeactivateMine", 1],
     ["SentEnemyContact", 2],
     ["SentEngageNoTarget", 1],
     ["SentFormColumn", 1],

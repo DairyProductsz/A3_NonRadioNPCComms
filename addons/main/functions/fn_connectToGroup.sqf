@@ -583,6 +583,16 @@ NRNC_events pushBack [NRNC_currentGroup, "CombatModeChanged", _handlerCombatMode
                 case "ATTACK": { // "Engage" order
                     _engaging pushBack _unit;
                 };
+                case "DISABLE MINE": {
+                    private _highlight = _unit isEqualTo player;
+
+                    private _text = localize "str_a3___1_1___disarm_mine";
+                    _text = _text regexReplace ["1\.1", "1"];
+                    _text = format [_text, _groupId];
+
+                    [_leader, _highlight, [_text], "SentCmdDeactivateMine"] call NRNC_fnc_queueSpeech;
+                    [_unit, false, [], "SentConfirmOther"] call NRNC_fnc_queueSpeech;
+                };
                 case "HIDE": { // "Take cover" order
                     _hiding pushBack _unit;
                 };
