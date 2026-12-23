@@ -23,7 +23,6 @@
 */
 
 #define ONLY_SEND_IMMEDIATELY ["SentThrowingGrenade", "SentThrowingSmoke"]
-#define LOW_PRIORITY ["SentEnemyContact", "SentHealthCritical"]
 
 params ["_unit", "_forceHighlight", "_message", "_directSayFallback"];
 private _speechData = [NRNC_nextAllowedSpeech, _unit, _forceHighlight, _message, _directSayFallback];
@@ -31,11 +30,7 @@ private _speechData = [NRNC_nextAllowedSpeech, _unit, _forceHighlight, _message,
 if (_directSayFallback in ONLY_SEND_IMMEDIATELY) then {
     NRNC_sendIfQueuesClear = _speechData;
 } else {
-    if (_directSayFallback in LOW_PRIORITY) then {
-        NRNC_lowPriorityQueue pushBack _speechData;
-    } else {
-        NRNC_queue pushBack _speechData;
-    };
+    NRNC_queue pushBack _speechData;
 };
 
 true;

@@ -26,7 +26,6 @@ NRNC_replyReadyWhenDone = ["MOVE", "HEAL SOLDIER", "HEAL SELF", "REPAIR VEHICLE"
 NRNC_prevFormation = nil;
 
 NRNC_queue = [];
-NRNC_lowPriorityQueue = [];
 NRNC_sendIfQueuesClear = [];
 NRNC_nextAllowedSpeech = -1;
 

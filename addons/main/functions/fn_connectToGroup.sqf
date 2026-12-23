@@ -1152,21 +1152,15 @@ if (_inVehicle) then {
 
     // Speech queue
     private _nextSpeechData = objNull;
-    private _speechQueueType = 0; // 0 = main, 1 = low priority, 2 = only send if previous queues clear
-    if (NRNC_queue isNotEqualTo []) then {
+    private _immediateSendQueue = false;
+    if (NRNC_queue isEqualTo []) then {
+        if (NRNC_sendIfQueuesClear isNotEqualTo []) then {
+            _nextSpeechData = NRNC_sendIfQueuesClear;
+            _immediateSendQueue = true;
+        };
+    } else {
         _nextSpeechData = NRNC_queue select 0;
         NRNC_sendIfQueuesClear resize 0;
-    } else {
-        if (NRNC_lowPriorityQueue isNotEqualTo []) then {
-            _nextSpeechData = NRNC_lowPriorityQueue select 0;
-            _speechQueueType = 1;
-            NRNC_sendIfQueuesClear resize 0;
-        } else {
-            if (NRNC_sendIfQueuesClear isNotEqualTo []) then {
-                _nextSpeechData = NRNC_sendIfQueuesClear;
-                _speechQueueType = 2;
-            };
-        };
     };
 
     if (_nextSpeechData isNotEqualTo objNull) then {
@@ -1250,33 +1244,22 @@ if (_inVehicle) then {
             };
         };
 
-        switch (_speechQueueType) do {
-            case 0: {
-                NRNC_queue deleteAt 0;
-            };
-            case 1: {
-                NRNC_lowPriorityQueue deleteAt 0;
-            };
-            case 2: {
-                NRNC_sendIfQueuesClear resize 0;
-            };
+        if (_immediateSendQueue) then {
+            NRNC_sendIfQueuesClear resize 0;
+        } else {
+            NRNC_queue deleteAt 0;
         };
 
         if (_lineSpoken) then {
             private _speakingTime = NRNC_speakingTimes getOrDefault [_directSayFallback, 1];
             private _nextAllowedSpeech = time + _speakingTime;
-            if (NRNC_queue isNotEqualTo []) exitWith {
+            if (NRNC_queue isEqualTo []) then {
+                NRNC_nextAllowedSpeech = _nextAllowedSpeech;
+            } else {
                 private _nextSpeech = NRNC_queue select 0;
                 _nextSpeech set [0, _nextAllowedSpeech];
                 NRNC_queue set [0, _nextSpeech];
             };
-            if (NRNC_lowPriorityQueue isNotEqualTo []) exitWith {
-                private _nextSpeech = NRNC_lowPriorityQueue select 0;
-                _nextSpeech set [0, _nextAllowedSpeech];
-                NRNC_lowPriorityQueue set [0, _nextSpeech];
-            };
-
-            NRNC_nextAllowedSpeech = _nextAllowedSpeech;
         };
     };
 

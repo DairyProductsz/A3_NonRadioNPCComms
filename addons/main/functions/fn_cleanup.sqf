@@ -15,7 +15,6 @@
 */
 
 NRNC_queue resize 0;
-NRNC_lowPriorityQueue resize 0;
 NRNC_sendIfQueuesClear resize 0;
 NRNC_nextAllowedSpeech = -1;
 
