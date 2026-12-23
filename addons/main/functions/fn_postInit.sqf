@@ -37,6 +37,7 @@ if (isNil "NRNC_maxSubtitleRange") then {
 };
 
 NRNC_injuredCallout = 0.5;
+NRNC_injuredQueue = [];
 
 NRNC_speakingTimes = createHashMapFromArray [
     ["SentBehaviourAware", 1],

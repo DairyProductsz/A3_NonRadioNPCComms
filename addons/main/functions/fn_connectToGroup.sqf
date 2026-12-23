@@ -370,7 +370,15 @@ if (_inVehicle) then {
         if (_currentInjured isNotEqualTo _prevInjured) then {
             _unit setVariable ["prevInjured", _currentInjured];
             if (_currentInjured) then {
-                [_unit, false, [], "SentHealthCritical"] call NRNC_fnc_queueSpeech;
+                NRNC_injuredQueue pushBack [_unit, time + 5];
+            } else {
+                {
+                    private _injuredSpeechData = _x;
+                    private _injuredUnit = _injuredSpeechData select 0;
+                    if (_injuredUnit isEqualTo _unit) exitWith {
+                        NRNC_injuredQueue deleteAt _forEachIndex;
+                    };
+                } forEach NRNC_injuredQueue;
             };
         };
 
@@ -1117,6 +1125,22 @@ if (_inVehicle) then {
 
         [_reportingUnit, false, [_text], "SentEnemyContact"] call NRNC_fnc_queueSpeech;
         NRNC_newContactReport deleteAt _deleteFromReport;
+    };
+
+    private _clearFromInjuredQueue = [];
+    {
+        private _injuredSpeechData = _x;
+        private _injuredUnit = _injuredSpeechData select 0;
+        private _injuredCalloutTime = _injuredSpeechData select 1;
+        if (time < _injuredCalloutTime) then {
+            continue;
+        };
+
+        [_injuredUnit, false, [], "SentHealthCritical"] call NRNC_fnc_queueSpeech;
+        _clearFromInjuredQueue pushBack _forEachIndex;
+    } forEach NRNC_injuredQueue;
+    if (_clearFromInjuredQueue isNotEqualTo []) then {
+        NRNC_injuredQueue deleteAt _clearFromInjuredQueue;
     };
 
     // Speech queue

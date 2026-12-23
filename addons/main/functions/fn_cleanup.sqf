@@ -51,6 +51,8 @@ NRNC_prevFormation = nil;
 } forEach (units NRNC_currentGroup);
 NRNC_currentGroup = objNull;
 
+NRNC_injuredQueue resize 0;
+
 {
     private _handlerData = _x;
     private _handlerObject = _handlerData select 0;
