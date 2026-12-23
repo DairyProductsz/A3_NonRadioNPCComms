@@ -22,10 +22,40 @@ private _count = count _orderedUnits;
 private _groupSize = count units NRNC_currentGroup;
 private _prefixMessage = [];
 
+private _altPrefixSystem = true;
+if (_count <= 3) then {
+    {
+        private _unit = _x;
+        private _nameSound = nameSound _unit;
+
+        if (_nameSound isEqualTo "") exitWith {
+            _altPrefixSystem = false;
+        };
+    } forEach _orderedUnits;
+
+    if (!_altPrefixSystem) exitWith {};
+
+    {
+        private _unit = _x;
+        private _name = name _unit;
+        _prefixMessage pushBack _name;
+        if (_forEachIndex < (_count - 1)) then {
+            _prefixMessage pushBack ", ";
+        };
+    } forEach _orderedUnits;
+
+    _prefixMessage = _prefixMessage joinString "";
+} else {
+    _altPrefixSystem = false;
+};
+
+if (_altPrefixSystem) exitWith {
+    _prefixMessage;
+};
+
 if (_count isEqualTo (_groupSize - 1) && (_groupSize > 2)) then {
     _prefixMessage = localize "str_word_all";
 } else {
-
     private _unitTextList = [];
     private _prevGroupId = 0;
     private _nextGroupId = 0;
