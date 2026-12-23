@@ -21,7 +21,6 @@ NRNC_currentGroup = objNull;
 
 NRNC_newContactReport = [];
 NRNC_spottedHistory = [];
-NRNC_nextContactReportUpdate = -1;
 
 NRNC_replyReadyWhenDone = ["MOVE", "HEAL SOLDIER", "HEAL SELF", "REPAIR VEHICLE", "REFUEL", "REARM", "SUPPORT", "GET IN", "GET OUT"];
 NRNC_prevFormation = nil;

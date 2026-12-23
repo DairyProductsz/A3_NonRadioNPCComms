@@ -20,7 +20,6 @@ NRNC_sendIfQueuesClear resize 0;
 NRNC_nextAllowedSpeech = -1;
 
 NRNC_newContactReport resize 0;
-NRNC_nextContactReportUpdate = -1;
 
 NRNC_prevCanQueueSubtitles = nil;
 NRNC_prevFormation = nil;

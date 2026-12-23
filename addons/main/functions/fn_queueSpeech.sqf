@@ -39,7 +39,4 @@ if (_directSayFallback in ONLY_SEND_IMMEDIATELY) then {
     };
 };
 
-private _speakingTime = NRNC_speakingTimes getOrDefault [_directSayFallback, 1];
-NRNC_nextAllowedSpeech = time + _speakingTime;
-
 true;
