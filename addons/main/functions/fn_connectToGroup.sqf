@@ -40,32 +40,11 @@ private _handlerUnitLeft = NRNC_currentGroup addEventHandler ["UnitLeft", {
     if (_canQueueSubtitles && !alive _oldUnit) then {
         private _oldUnitGroupId = groupId _oldUnit;
 
-        private _reportingUnit = _leader;
-        {
-            private _unit = _x;
-
-            if (_unit isEqualTo _leader) then { continue };
-
-            private _thisUnitLastSeen = -1;
-            private _latestSeenSoFar = -1;
-
-            if (alive _unit) then {
-                _thisUnitLastSeen = (_unit targetKnowledge _oldUnit) select 2;
-            };
-            if (alive _reportingUnit) then {
-                _latestSeenSoFar = (_reportingUnit targetKnowledge _oldUnit) select 2;
-            };
-
-            if (_thisUnitLastSeen > _latestSeenSoFar) then {
-                _reportingUnit = _unit;
-            };
-        } forEach (units _group);
-
         private _text = localize "str_a3___1_1___kia";
         _text = _text regexReplace ["1\.1", "1"];
         _text = format [_text, _oldUnitGroupId];
 
-        [_reportingUnit, false, [_text], "SentUnitKilled"] call NRNC_fnc_queueSpeech;
+        [_oldUnit, false, [_text], "SentUnitKilled"] call NRNC_fnc_queueSpeech;
     };
     
     {
@@ -1164,8 +1143,38 @@ if (_inVehicle) then {
         if (time < _speakTime) exitWith {};
 
         private _lineSpoken = false;
-        private _unit = _nextSpeechData select 1;
+        private _unit = objNull;
         private _directSayFallback = _nextSpeechData select 4;
+        private _kiaVoiceline = _directSayFallback isEqualTo "SentUnitKilled";
+
+        if (_kiaVoiceline) then {
+            private _oldUnit = _nextSpeechData select 1;
+
+            _unit = _leader;
+            {
+                private _otherUnit = _x;
+
+                if (_otherUnit isEqualTo _unit) then {
+                    continue;
+                };
+
+                private _otherUnitLastSeen = -1;
+                private _latestSeenSoFar = -1;
+
+                if (alive _otherUnit) then {
+                    _otherUnitLastSeen = (_otherUnit targetKnowledge _oldUnit) select 2;
+                }; 
+                if (alive _unit) then {
+                    _latestSeenSoFar = (_unit targetKnowledge _oldUnit) select 2;
+                };
+
+                if (_otherUnitLastSeen > _latestSeenSoFar) then {
+                    _unit = _otherUnit;
+                };
+            } forEach (_units);
+        } else {
+            _unit = _nextSpeechData select 1;
+        };
 
         if (alive _unit && !_canQueueSubtitlesChanged) then {
             _lineSpoken = true;
@@ -1204,7 +1213,7 @@ if (_inVehicle) then {
                 _unit directSay _directSayFallback;
                 _unit setVariable ["handleVehicleSpeaker", true];
             } else {
-                if (!(_isPlayer || _showSubtitle)) then {
+                if (!_isPlayer && (_kiaVoiceline || !_showSubtitle)) then {
                     _unit directSay _directSayFallback;
                 };
             };

@@ -5,7 +5,7 @@
 		Insert message into queue. Message may either be text, or a line for the unit to speak via directSay.
 
 	Parameter(s):
-		0: OBJECT - Speaking unit.
+		0: OBJECT - Speaking unit for most speech. For KIA reports, this references the killed unit since a later calculation is needed to find who's talking.
         1: BOOLEAN - Whether or not to force "highlight" the message (call globalChat instead of systemChat for subtitles).
                     Even if this is false, messages can still be highlighted if the speaking unit is the player.
         2: ARRAY - Array holding list of items for the full message text. If it's an empty array, the unit is made to say the line defined by _directSayFallback.
@@ -26,7 +26,6 @@
 #define LOW_PRIORITY ["SentEnemyContact", "SentHealthCritical"]
 
 params ["_unit", "_forceHighlight", "_message", "_directSayFallback"];
-private _groupId = groupId _unit;
 private _speechData = [NRNC_nextAllowedSpeech, _unit, _forceHighlight, _message, _directSayFallback];
 
 if (_directSayFallback in ONLY_SEND_IMMEDIATELY) then {
