@@ -755,10 +755,17 @@ if (_inVehicle) then {
 
     private _movingCount = count _moving;
     if (_movingCount > 0) then {
-        private _expectedDestinationData = expectedDestination (_moving select 0);
-        private _planningMode = _expectedDestinationData select 1;
+        private _expectedDestinationData = [];
+        private _planningMode = "";
 
-        if (_planningMode isNotEqualTo "LEADER PLANNED") then { continue };
+        {
+            private _unit = _x;
+            _expectedDestinationData = expectedDestination (_unit);
+            _planningMode = _expectedDestinationData select 1;
+            if (_planningMode isEqualTo "LEADER PLANNED") exitWith {};
+        } forEach _moving;
+
+        if (_planningMode isNotEqualTo "LEADER PLANNED") exitWith {};
 
         private _movingMessage = [];
 
