@@ -15,6 +15,7 @@
 */
 
 #define LOOP_UPDATE_RATE 0.2
+#define CONTACT_LOOP_UPDATE_RATE 2
 #define LOW_FUEL_CALLOUT 0.3
 #define NO_FUEL_CALLOUT 0.1
 
@@ -145,7 +146,7 @@ if (_inVehicle) then {
 
 // Main loop
 
-["itemAdd", ["NRNC_radiolessCommsLoop", {
+["itemAdd", ["NRNC_mainCommsLoop", {
     if ((group player) isNotEqualTo NRNC_currentGroup) then {
         call NRNC_fnc_connectToGroup;
         continue;
@@ -722,8 +723,7 @@ if (_inVehicle) then {
             [_acknowledgingUnit, false, [], "SentNotifyAttack"] call NRNC_fnc_queueSpeech;
         };
 
-        private _targetContactReportIndex = NRNC_newContactReport find _assignedTarget;
-        if (_targetContactReportIndex isNotEqualTo -1) then {
+        if (_assignedTarget in NRNC_newContactReport) then {
             _assignedTarget setVariable ["spotted", true];
             private _onTargetKilled = _assignedTarget addEventHandler ["Killed", {
                 params ["_unit", "_killer", "_instigator", "_useEffects", "_shot", "_real"];
@@ -734,7 +734,7 @@ if (_inVehicle) then {
                     NRNC_spottedHistory deleteAt _spottedHistoryIndex;
                 };
             }];
-            NRNC_newContactReport deleteAt _targetContactReportIndex;
+            NRNC_newContactReport resize 0;
         };
     };
 
@@ -939,8 +939,7 @@ if (_inVehicle) then {
         private _highlight = player in _assignedTargets;
         [_leader, _highlight, [_text], "SentWatchTgt"] call NRNC_fnc_queueSpeech;
 
-        private _targetContactReportIndex = NRNC_newContactReport find _assignedTarget;
-        if (_targetContactReportIndex isNotEqualTo -1) then {
+        if (_assignedTarget in NRNC_newContactReport) then {
             _assignedTarget setVariable ["spotted", true];
             private _onTargetKilled = _assignedTarget addEventHandler ["Killed", {
                 params ["_unit", "_killer", "_instigator", "_useEffects", "_shot", "_real"];
@@ -951,7 +950,7 @@ if (_inVehicle) then {
                     NRNC_spottedHistory deleteAt _spottedHistoryIndex;
                 };
             }];
-            NRNC_newContactReport deleteAt _targetContactReportIndex;
+            NRNC_newContactReport resize 0;
         };
     };
 
@@ -1021,117 +1020,6 @@ if (_inVehicle) then {
         [_leader, false, _formationText, _directSayConfig] call NRNC_fnc_queueSpeech;
 
         NRNC_prevFormation = _currentFormation;
-    };
-
-    if (NRNC_newContactReport isNotEqualTo []) then {
-        private _target = objNull;
-
-        private _makeContactReport = false;
-        private _reportingUnit = _leader;
-        private _deleteFromReport = [];
-
-        // Explanation: once contact reported voiceline plays, targetKnowledge[1] is true for all units
-        {
-            if (_makeContactReport) then {
-                private _otherTarget = _x;
-                private _includeInReport = true;
-                {
-                    private _unit = _x;
-
-                    private _seen = (alive _unit) && ((_unit targetKnowledge _otherTarget) select 1);
-                    if (!_seen) exitWith {
-                        _includeInReport = false;
-                    };
-                } forEach _units;
-
-                if (_includeInReport) then {
-                    _deleteFromReport pushBack _forEachIndex;
-                };
-            } else {
-                _target = _x;
-                _makeContactReport = true;
-                _reportingUnit = player;
-                {
-                    private _unit = _x;
-
-                    private _seen = (alive _unit) && ((_unit targetKnowledge _target) select 1);
-                    if (!_seen) exitWith {
-                        _makeContactReport = false;
-                    };
-
-                    if (_unit isEqualTo _reportingUnit) then { continue };
-
-                    private _thisUnitLastSeen = -1;
-                    private _latestSeenSoFar = -1;
-
-                    _thisUnitLastSeen = (_unit targetKnowledge _target) select 2;
-                    if (alive _reportingUnit) then {
-                        _latestSeenSoFar = (_reportingUnit targetKnowledge _target) select 2;
-                    };
-
-                    if (_thisUnitLastSeen > _latestSeenSoFar) then {
-                        _reportingUnit = _unit;
-                    };
-                } forEach _units;
-
-                if (_makeContactReport) then {
-                    _deleteFromReport pushBack _forEachIndex;
-                };
-            };
-        } forEach NRNC_newContactReport;
-
-        if (!_makeContactReport) exitWith {};
-
-        _target setVariable ["spotted", true];
-
-        private _onTargetKilled = _target addEventHandler ["Killed", {
-            params ["_unit", "_killer", "_instigator", "_useEffects", "_shot", "_real"];
-            _unit setVariable ["spotted", nil];
-
-            private _spottedHistoryIndex = NRNC_spottedHistory find _unit;
-            if (_spottedHistoryIndex isNotEqualTo -1) then {
-                NRNC_spottedHistory deleteAt _spottedHistoryIndex;
-            };
-        }];
-        NRNC_events pushBack [_target, "Killed", _onTargetKilled];
-
-        private _targetDisplayName = "infantry";
-        private _isInfantryTarget = _target isKindOf "Man";
-        private _multipleContactsReported = (count _deleteFromReport) > 1;
-
-        private _textType = ["textSingular", "textPlural"] select (_multipleContactsReported);
-        if (!(_multipleContactsReported && _isInfantryTarget)) then {
-            _targetDisplayName = getText (configOf(_target) >> _textType);
-        };
-
-        private _text = "";
-        private _contactPos = getPos _target;
-        private _distanceMessage = [_reportingUnit, _contactPos] call NRNC_fnc_getDistanceOrGrid;
-        private _distanceText = _distanceMessage select 0;
-        private _reportAsGrid = _distanceMessage select 1;
-        if (_reportAsGrid) then {
-            _text = localize "str_a3_contact____etargets___grid___egrid";
-            _text = _text regexReplace ["2", "1"];
-            _text = _text regexReplace ["3", "2"];
-            _text = format[_text, _targetDisplayName, _distanceText];
-        } else {
-            private _directionText = [_reportingUnit, _contactPos, true] call NRNC_fnc_getDirection;
-
-            if (_distanceText isEqualTo "ZERO") then {
-                _text = localize "str_a3_contact____etargets";
-                _text = _text regexReplace ["2", "1"];
-                _text = format[_text, _targetDisplayName];
-            } else {
-                _text = localize "str_a3_contact____etargets____esenderdis_abs____esenderdir_1";
-                _text = _text regexReplace ["2", "1"];
-                _text = _text regexReplace ["7\.101", "2"];
-                _text = _text regexReplace ["8\.1", "3"];
-                _text = format[_text, _targetDisplayName, _distanceText, _directionText];
-            };
-        };
-
-        [_reportingUnit, false, [_text], "SentEnemyContact"] call NRNC_fnc_queueSpeech;
-        NRNC_newContactReport deleteAt _deleteFromReport;
     };
 
     private _clearFromInjuredQueue = [];
@@ -1265,5 +1153,121 @@ if (_inVehicle) then {
 
     NRNC_prevCanQueueSubtitles = _canQueueSubtitles;
 }, LOOP_UPDATE_RATE]] call BIS_fnc_loop;
+
+["itemAdd", ["NRNC_contactCommsLoop", {
+    if (NRNC_newContactReport isEqualTo []) exitWith {};
+
+    private _leader = leader NRNC_currentGroup;
+    private _units = units NRNC_currentGroup;
+
+    private _target = objNull;
+
+    private _makeContactReport = false;
+    private _reportingUnit = _leader;
+    private _deleteFromReport = [];
+
+    // Explanation: once contact reported voiceline plays, targetKnowledge[1] is true for all units
+    {
+        if (_makeContactReport) then {
+            private _otherTarget = _x;
+            private _includeInReport = true;
+            {
+                private _unit = _x;
+
+                private _seen = (alive _unit) && ((_unit targetKnowledge _otherTarget) select 1);
+                if (!_seen) exitWith {
+                    _includeInReport = false;
+                };
+            } forEach _units;
+
+            if (_includeInReport) then {
+                _deleteFromReport pushBack _forEachIndex;
+            };
+        } else {
+            _target = _x;
+            _makeContactReport = true;
+            _reportingUnit = player;
+            {
+                private _unit = _x;
+
+                private _seen = (alive _unit) && ((_unit targetKnowledge _target) select 1);
+                if (!_seen) exitWith {
+                    _makeContactReport = false;
+                };
+
+                if (_unit isEqualTo _reportingUnit) then { continue };
+
+                private _thisUnitLastSeen = -1;
+                private _latestSeenSoFar = -1;
+
+                _thisUnitLastSeen = (_unit targetKnowledge _target) select 2;
+                if (alive _reportingUnit) then {
+                    _latestSeenSoFar = (_reportingUnit targetKnowledge _target) select 2;
+                };
+
+                if (_thisUnitLastSeen > _latestSeenSoFar) then {
+                    _reportingUnit = _unit;
+                };
+            } forEach _units;
+
+            if (_makeContactReport) then {
+                _deleteFromReport pushBack _forEachIndex;
+            };
+        };
+    } forEach NRNC_newContactReport;
+
+    if (!_makeContactReport) exitWith {};
+
+    _target setVariable ["spotted", true];
+
+    private _onTargetKilled = _target addEventHandler ["Killed", {
+        params ["_unit", "_killer", "_instigator", "_useEffects", "_shot", "_real"];
+        _unit setVariable ["spotted", nil];
+
+        private _spottedHistoryIndex = NRNC_spottedHistory find _unit;
+        if (_spottedHistoryIndex isNotEqualTo -1) then {
+            NRNC_spottedHistory deleteAt _spottedHistoryIndex;
+        };
+    }];
+    NRNC_events pushBack [_target, "Killed", _onTargetKilled];
+
+    private _targetDisplayName = "infantry";
+    private _isInfantryTarget = _target isKindOf "Man";
+    private _multipleContactsReported = (count _deleteFromReport) > 1;
+
+    private _textType = ["textSingular", "textPlural"] select (_multipleContactsReported);
+    if (!(_multipleContactsReported && _isInfantryTarget)) then {
+        _targetDisplayName = getText (configOf(_target) >> _textType);
+    };
+
+    private _text = "";
+    private _contactPos = getPos _target;
+    private _distanceMessage = [_reportingUnit, _contactPos] call NRNC_fnc_getDistanceOrGrid;
+    private _distanceText = _distanceMessage select 0;
+    private _reportAsGrid = _distanceMessage select 1;
+    if (_reportAsGrid) then {
+        _text = localize "str_a3_contact____etargets___grid___egrid";
+        _text = _text regexReplace ["2", "1"];
+        _text = _text regexReplace ["3", "2"];
+        _text = format[_text, _targetDisplayName, _distanceText];
+    } else {
+        private _directionText = [_reportingUnit, _contactPos, true] call NRNC_fnc_getDirection;
+
+        if (_distanceText isEqualTo "ZERO") then {
+            _text = localize "str_a3_contact____etargets";
+            _text = _text regexReplace ["2", "1"];
+            _text = format[_text, _targetDisplayName];
+        } else {
+            _text = localize "str_a3_contact____etargets____esenderdis_abs____esenderdir_1";
+            _text = _text regexReplace ["2", "1"];
+            _text = _text regexReplace ["7\.101", "2"];
+            _text = _text regexReplace ["8\.1", "3"];
+            _text = format[_text, _targetDisplayName, _distanceText, _directionText];
+        };
+    };
+
+    [_reportingUnit, false, [_text], "SentEnemyContact"] call NRNC_fnc_queueSpeech;
+    NRNC_newContactReport deleteAt _deleteFromReport;
+}, CONTACT_LOOP_UPDATE_RATE]] call BIS_fnc_loop;
 
 true;

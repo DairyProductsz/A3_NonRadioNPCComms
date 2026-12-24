@@ -23,7 +23,8 @@ NRNC_newContactReport resize 0;
 NRNC_prevCanQueueSubtitles = nil;
 NRNC_prevFormation = nil;
 
-["itemRemove", ["NRNC_radiolessCommsLoop"]] call BIS_fnc_loop;
+["itemRemove", ["NRNC_mainCommsLoop"]] call BIS_fnc_loop;
+["itemRemove", ["NRNC_contactCommsLoop"]] call BIS_fnc_loop;
 
 { // Cleanup any vehicle speaker handling
     private _unit = _x;

@@ -81,7 +81,7 @@ NRNC_speakingTimes = createHashMapFromArray [
     ["SentIsLeader", 2],
     ["SentKeepFormation", 2],
     ["SentLooseFormation", 2],
-    ["SentNotifyAttack", 1],
+    ["SentNotifyAttack", 0.5],
     ["SentOpenFire", 2],
     ["SentThrowingGrenade", 0.6],
     ["SentThrowingSmoke", 0.6],
