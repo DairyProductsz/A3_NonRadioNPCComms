@@ -19,7 +19,7 @@ As explained above, this mod is only useful when playing as a unit without acces
 ### (Optional) CBA compatibility
 The max distance for subtitles is 50m by default. The reason for this is that it is consistent with the max subtitle distance for the vanilla **[directSay](https://community.bistudio.com/wiki/directSay)** function, which this mod makes use of.
 
-If you want to change the distance of subtitles, you will need to install **[CBA](https://steamcommunity.com/workshop/filedetails/?id=450814997)** and adjust it in the **Addon Options** menu. You can adjust it from 0m to 85m (85m is the true max audible distance of voicelines from my testing).
+If you want to change the distance of subtitles, you will need to install **[CBA](https://steamcommunity.com/workshop/filedetails/?id=450814997)** and adjust it in the **Addon Options** menu. You can adjust it from 0m to 100m (100m is the true max audible distance of voicelines).
 
 Note however that only some of the subtitles will comply with this setting. In the places of this mod where **directSay** is used, you'll still see subtitles up to 50m no matter what. (e.g. the "**Nathan Campbell**  Contact" subtitle in the image above)
 

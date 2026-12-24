@@ -18,7 +18,7 @@ if (!(isNil "CBA_fnc_addSetting")) then {
 		"SLIDER",
 		["Max Subtitle Distance", "Max distance you can be from a unit to still see their subtitles."],
 		"Non-Radio NPC Comms",
-		[0, 85, 50, 0],
+		[0, 100, 50, 0],
 		1
 	] spawn CBA_fnc_addSetting;
 };
