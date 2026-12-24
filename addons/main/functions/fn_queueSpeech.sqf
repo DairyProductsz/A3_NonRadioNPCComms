@@ -22,7 +22,7 @@
         [_leader, _highlight, _message, "SentCmdHealSelf"] call NRNC_fnc_queueSpeech;
 */
 
-#define ONLY_SEND_IMMEDIATELY ["SentThrowingGrenade", "SentThrowingSmoke"]
+#define ONLY_SEND_IMMEDIATELY ["SentThrowingGrenade", "SentThrowingSmoke", "SentConfirmOther", "SentNotifyAttack"]
 
 params ["_unit", "_forceHighlight", "_message", "_directSayFallback"];
 private _speechData = [NRNC_nextAllowedSpeech, _unit, _forceHighlight, _message, _directSayFallback];
