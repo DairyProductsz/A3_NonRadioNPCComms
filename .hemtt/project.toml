@@ -4,8 +4,8 @@ prefix = "nrnc"
 mainprefix = "z"
 
 [version]
-major = 0
-minor = 17
+major = 1
+minor = 0
 patch = 0
 build = 0
 
