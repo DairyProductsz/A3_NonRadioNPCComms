@@ -854,12 +854,12 @@ if (_inVehicle) then {
     };
 
     if (_actions isNotEqualTo []) then {
-        //TODO
         private _orderPrefix = [_stopping] call NRNC_fnc_getOrderPrefixMessage;
 
         private _actionsMessage = [];
         _actionsMessage pushBack _orderPrefix;
-        _actionsMessage pushBack " - Action";
+        _actionsMessage pushBack " - ";
+        _actionsMessage pushBack localize "str_action";
 
         private _highlight = player in _actions;
         [_leader, _highlight, _actionsMessage, "SentCmdAction"] call NRNC_fnc_queueSpeech;
@@ -1231,7 +1231,7 @@ if (_inVehicle) then {
     }];
     NRNC_events pushBack [_target, "Killed", _onTargetKilled];
 
-    private _targetDisplayName = "infantry";
+    private _targetDisplayName = localize "str_a3_namesound_veh_infantry_p";
     private _isInfantryTarget = _target isKindOf "Man";
     private _multipleContactsReported = (count _deleteFromReport) > 1;
 
