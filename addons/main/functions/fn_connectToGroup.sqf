@@ -18,7 +18,7 @@
 #define CONTACT_LOOP_UPDATE_RATE 2
 #define LOW_FUEL_CALLOUT 0.3
 #define NO_FUEL_CALLOUT 0.1
-
+#define HIGHLIGHT_IF_PLAYER_SAYS ["SentEnemyContact", "SentUnitKilled", "SentThrowingGrenade", "SentThrowingSmoke"]
 
 call NRNC_fnc_cleanup;
 
@@ -789,8 +789,8 @@ if (_inVehicle) then {
             private _directionText = [_leader, _position, false] call NRNC_fnc_getDirection;
 
             if (_distanceText isEqualTo "ZERO") then {
-                _text = localize "str_a3__munit___move____mgrpdir_1";
-                _text = _text regexReplace ["4\.1", "2"];
+                _text = localize "str_a3__munit___move____mgrpdir_2";
+                _text = _text regexReplace ["4\.2", "2"];
                 _text = format[_text, _orderPrefix, _directionText];
             } else {
                 _text = localize "str_a3__munit___move____mgrpdis_abs____mgrpdir_1";
@@ -854,7 +854,7 @@ if (_inVehicle) then {
     };
 
     if (_actions isNotEqualTo []) then {
-        private _orderPrefix = [_stopping] call NRNC_fnc_getOrderPrefixMessage;
+        private _orderPrefix = [_actions] call NRNC_fnc_getOrderPrefixMessage;
 
         private _actionsMessage = [];
         _actionsMessage pushBack _orderPrefix;
@@ -1092,7 +1092,7 @@ if (_inVehicle) then {
         if (alive _unit && !_canQueueSubtitlesChanged) then {
             _lineSpoken = true;
             private _isPlayer = _unit isEqualTo player;
-            private _highlight = (_nextSpeechData select 2) || _isPlayer;
+            private _highlight = (_nextSpeechData select 2) || (_isPlayer && (_directSayFallback in HIGHLIGHT_IF_PLAYER_SAYS));
             private _message = _nextSpeechData select 3;
 
             private _vehicle = objectParent _unit;
@@ -1103,13 +1103,18 @@ if (_inVehicle) then {
 
             if (_showSubtitle) then {
                 if (_isPlayer) then {
-                    _finalMessage = _message joinString "";
+                    if (!_highlight) then {
+                        _finalMessage pushBack groupId _unit;
+                        _finalMessage pushBack " (";
+                        _finalMessage pushBack name _unit;
+                        _finalMessage pushBack "):  ";
+                    };
                 } else {
                     _finalMessage pushBack groupId _unit;
                     _finalMessage pushBack ":  ";
-                    _finalMessage append _message;
-                    _finalMessage = _finalMessage joinString "";
                 };
+                _finalMessage append _message;
+                _finalMessage = _finalMessage joinString "";
 
                 if (_isPlayer || (player distance _unit <= NRNC_maxSubtitleRange)) then {
                     if (_highlight) then {
