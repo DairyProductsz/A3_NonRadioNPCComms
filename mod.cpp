@@ -1,6 +1,6 @@
 name			= "Non-Radio NPC Comms";
 author			= "DairyProductsz";
-logo			= "images\logo.paa";
+logo			= "images\logoFaded.paa";
 logoOver		= "images\logo.paa";
 tooltip			= "Non-Radio NPC Comms";
 tooltipOwned	= "DairyProductsz";

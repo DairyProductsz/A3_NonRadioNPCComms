@@ -14,12 +14,12 @@ This mod partially fixes these issues. If you're close enough to a unit in your 
 <br></br>
 
 ### Usecases
-As explained above, this mod is only useful when playing as a unit without access to a radio. This is uncommon for missions to do, but a great example of a popular mission where this is useful is [Antistasi](https://steamcommunity.com/sharedfiles/filedetails/?id=2867537125), since in the early game you start out controlling NPCs without having a radio unlocked for some time. If you play Antistasi, especially solo, you will probably find this mod a nice quality-of-life feature.
+As explained above, this mod is only useful when playing as a unit without access to a radio. This is uncommon for missions to do, but a great example of a popular mission where this is useful is [Antistasi](https://steamcommunity.com/sharedfiles/filedetails/?id=2867537125), since in the early game you start out controlling NPCs without having a radio unlocked for some time. Infact, this mod is actually tailored to work with Antistasi without issue (tested on Community and Ultimate), so if you play Antistasi, especially solo, you will probably find this mod a nice quality-of-life feature.
 
 ### (Optional) CBA compatibility
-The max distance for subtitles is 50m by default. The reason for this is that it is consistent with the max subtitle distance for the vanilla **[directSay](https://community.bistudio.com/wiki/directSay)** function, which this mod makes use of.
+The max distance for subtitles is 50m by default. This specific value is consistent with the max subtitle distance for the vanilla **[directSay](https://community.bistudio.com/wiki/directSay)** function, which this mod makes use of.
 
-If you want to change the distance of subtitles, you will need to install **[CBA](https://steamcommunity.com/workshop/filedetails/?id=450814997)** and adjust it in the **Addon Options** menu. You can adjust it from 0m to 100m (100m is the true max audible distance of voicelines).
+If you want to change the distance of subtitles, you can install **[CBA](https://steamcommunity.com/workshop/filedetails/?id=450814997)** and adjust it in the **Addon Options** menu. You can adjust it from 0m to 100m (100m is the true max audible distance of voicelines).
 
 Note however that only some of the subtitles will comply with this setting. In the places of this mod where **directSay** is used, you'll still see subtitles up to 50m no matter what. (e.g. the "**Nathan Campbell**  Contact" subtitle in the image above)
 
@@ -27,8 +27,10 @@ Note however that only some of the subtitles will comply with this setting. In t
 Feel free to make an issue for any bugs you find or feature requests you have. If you'd like to build and/or directly contribute to the mod, see **[CONTRIBUTING.md](https://github.com/DairyProductsz/A3_NonRadioNPCComms?tab=contributing-ov-file)**.
 
 ## Limitations/Known Issues
-- Not every single voiceline and order is handled by this mod due to scripting limitations, though I will continuously make improvements where I can.
-- The subtitles will not always show the full information that they normally do (e.g. Instead of "3 - Heal - SpecificSoldier" it will just be "3 - Heal -").
+The subtitles won't be entirely accurate due to scripting limitations, so be aware of the below. These may be fixed over time
+- Orders given via the action menu will just be subtitled something like "2 - Action".
+- Not every single vanilla voiceline and order is handled by this mod.
+- Some subtitles do not show the full information that they do as vanilla radio subtitles (e.g. Instead of "3 - Heal - SpecificSoldier" it will just be "3 - Heal -").
 - Sometimes for KIA and enemy contact reports, the wrong unit may be attributed with saying a subtitle. (However, the contents of the message will still be accurate)
-- Contact reports are subtitled pretty infrequently compared to the amount that the contact voicelines actually occur ingame.
+- Contact report subtitles may incorrectly appear when nobody is talking.
 - Your voice lines will still be very limited when you're in a vehicle issuing orders. For example, if issuing a move order in a vehicle, you will just say "Advance". However, a subtitle will still appear giving the full information about the move order.
