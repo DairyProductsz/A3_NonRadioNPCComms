@@ -18,7 +18,7 @@
 #define CONTACT_LOOP_UPDATE_RATE 2
 #define LOW_FUEL_CALLOUT 0.3
 #define NO_FUEL_CALLOUT 0.1
-#define HIGHLIGHT_IF_PLAYER_SAYS ["SentEnemyContact", "SentUnitKilled", "SentThrowingGrenade", "SentThrowingSmoke"]
+#define HIGHLIGHT_IF_PLAYER_SAYS ["SentEnemyContact", "SentUnitKilled", "SentThrowingGrenade", "SentThrowingSmoke", "SentIsLeader"]
 
 call NRNC_fnc_cleanup;
 
@@ -391,6 +391,14 @@ if (_inVehicle) then {
         private _prevBehaviour = _unit getVariable ["prevBehaviour", ""];
         if (_currentBehaviour isNotEqualTo _prevBehaviour) then {
             _unit setVariable ["prevBehaviour", _currentBehaviour];
+
+            private _antistasiUndercover = false;
+            if (NRNC_antistasiCompat) then {
+                // Prevent all units saying "Relax" when going undercover
+                _antistasiUndercover = captive _unit;
+            };
+            if (_antistasiUndercover) exitWith {};
+
             switch (_currentBehaviour) do {
                 case "CARELESS": {
                     (_combatBehaviours select 0) pushBack _unit;
