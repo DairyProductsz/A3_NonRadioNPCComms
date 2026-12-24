@@ -7,3 +7,5 @@ hemtt.exe
 releases
 # ignore mission temp files
 .hemtt/missions/\~*
+.hemtt/publish.toml
+preview.png
