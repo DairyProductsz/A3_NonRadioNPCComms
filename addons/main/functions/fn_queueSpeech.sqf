@@ -27,7 +27,8 @@
 params ["_unit", "_forceHighlight", "_message", "_directSayFallback"];
 
 private _speaker = speaker _unit;
-if (_speaker isEqualTo "novoice") exitWith {
+private _originalSpeaker = _unit getVariable ["originalSpeaker", "NIL"];
+if ((_speaker isEqualTo "novoice") && (_originalSpeaker isEqualTo "novoice")) exitWith {
     true;
 };
 
