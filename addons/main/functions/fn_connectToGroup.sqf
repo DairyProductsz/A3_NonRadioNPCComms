@@ -1109,8 +1109,16 @@ if (_inVehicle) then {
             };
 
             if (_inVehicle && _isPlayer) then {
-                private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
-                _unit setSpeaker _originalSpeaker;
+                private _speaker = speaker _unit;
+                private _speakerChanged = _speaker isNotEqualTo "novoice"; // Incase another script changes speaker
+
+                if (_speakerChanged) then {
+                    _unit setVariable ["originalSpeaker", _speaker];
+                } else {
+                    private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
+                    _unit setSpeaker _originalSpeaker;
+                };
+
                 _unit directSay _directSayFallback;
                 _unit setVariable ["handleVehicleSpeaker", true];
             } else {
