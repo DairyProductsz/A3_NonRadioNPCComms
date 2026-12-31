@@ -21,7 +21,7 @@ params ["_unit", "_position", "_detailedBearing"];
 
 private _directionText = "";
 private _distance = _unit distance _position;
-private _roundedDistance = (round ((_unit distance _position) / 100)) * 100;
+private _roundedDistance = (round (_distance / 100)) * 100;
 
 private _azimuth = _unit getDir _position;
 if (_roundedDistance > 200) then {

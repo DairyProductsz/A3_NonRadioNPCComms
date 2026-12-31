@@ -16,6 +16,18 @@
 
 #define RADIO_SLOT 611
 
+if !(shownSubtitles) exitWith {
+	false;
+};
+
+if !(radioEnabled) exitWith {
+	false;
+};
+
+if (NRNC_maxSubtitleRange <= 0) exitWith {
+	false;
+};
+
 private _clientHasRadio = (player getSlotItemName RADIO_SLOT) isNotEqualTo "";
 if (!_clientHasRadio) then {
 	private _vehicle = objectParent player;
@@ -27,5 +39,4 @@ if (!_clientHasRadio) then {
 	};
 };
 
-private _canQueueSubtitles = (NRNC_maxSubtitleRange > 0) && (!_clientHasRadio) && shownSubtitles;
-_canQueueSubtitles;
+!_clientHasRadio;

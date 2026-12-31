@@ -25,6 +25,12 @@
 #define ONLY_SEND_IMMEDIATELY ["SentThrowingGrenade", "SentThrowingSmoke", "SentConfirmOther", "SentNotifyAttack"]
 
 params ["_unit", "_forceHighlight", "_message", "_directSayFallback"];
+
+private _speaker = speaker _unit;
+if (_speaker isEqualTo "novoice") exitWith {
+    true;
+};
+
 private _speechData = [NRNC_nextAllowedSpeech, _unit, _forceHighlight, _message, _directSayFallback];
 
 if (_directSayFallback in ONLY_SEND_IMMEDIATELY) then {

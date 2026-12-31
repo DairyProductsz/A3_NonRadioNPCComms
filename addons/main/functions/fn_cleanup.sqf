@@ -30,7 +30,7 @@ NRNC_prevFormation = nil;
     private _unit = _x;
 
     private _speaker = speaker _unit;
-    if (_unit isEqualTo "novoice") then {
+    if (_speaker isEqualTo "novoice") then {
         private _originalSpeaker = _unit getVariable ["originalSpeaker", "novoice"];
         _unit setSpeaker _originalSpeaker;
     };
