@@ -16,6 +16,10 @@
 
 #define RADIO_SLOT 611
 
+if !(alive player) exitWith {
+	false;
+};
+
 if !(shownSubtitles) exitWith {
 	false;
 };
