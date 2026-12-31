@@ -41,8 +41,7 @@ private _handlerUnitLeft = NRNC_currentGroup addEventHandler ["UnitLeft", {
     if (_canQueueSubtitles && !alive _oldUnit) then {
         private _oldUnitGroupId = groupId _oldUnit;
 
-        private _text = localize "str_a3___1_1___kia";
-        _text = _text regexReplace ["1\.1", "1"];
+        private _text = NRNC_localizedTexts get "kia";
         _text = format [_text, _oldUnitGroupId];
 
         [_oldUnit, false, [_text], "SentUnitKilled"] call NRNC_fnc_queueSpeech;
@@ -68,7 +67,7 @@ private _handlerLeaderChanged = NRNC_currentGroup addEventHandler ["LeaderChange
     if (_canQueueSubtitles && (alive _newLeader) && (count (units _group) > 1)) then {
         private _newLeaderGroupId = groupId _newLeader;
 
-        private _text = localize "str_a3___1___taking_command";
+        private _text = NRNC_localizedTexts get "takingCommand";
         _text = format [_text, _newLeaderGroupId];
 
         [_newLeader, false, [_text], "SentIsLeader"] call NRNC_fnc_queueSpeech;
@@ -190,11 +189,11 @@ if (_inVehicle) then {
                 
                 private _highlight = player isEqualTo (_driver);
                 if (_currentVehicleMoveCommand isEqualTo "FORMATION") exitWith {
-                    private _text = localize "str_a3_keep_formation";
+                    private _text = NRNC_localizedTexts get "vehicleKeepFormation";
                     [_unit, _highlight, [_text], "VehicleJoin"] call NRNC_fnc_queueSpeech;
                 };
                 if (_currentVehicleMoveCommand isEqualTo "STOP") exitWith {
-                    private _text = localize "str_a3_stop";
+                    private _text = NRNC_localizedTexts get "vehicleStop";
                     [_unit, _highlight, [_text], "VehicleStop"] call NRNC_fnc_queueSpeech;
                 };
                 if (_currentVehicleMoveCommand isEqualTo "MOVE") exitWith {
@@ -208,18 +207,15 @@ if (_inVehicle) then {
                     private _distanceText = _distanceMessage select 0;
                     private _reportAsGrid = _distanceMessage select 1;
                     if (_reportAsGrid) then {
-                        _text = localize "str_a3__munit___move___grid___mgrid";
+                        _text = NRNC_localizedTexts get "moveGrid";
                         _text = format[_text, groupId _driver, _distanceText];
                     } else {
                         private _directionText = [_unit, _position, false] call NRNC_fnc_getDirection;
                         if (_distanceText isEqualTo "ZERO") then {
-                            _text = localize "str_a3__munit___move____mgrpdir_1";
-                            _text = _text regexReplace ["4\.1", "2"];
+                            _text = NRNC_localizedTexts get "moveClose";
                             _text = format[_text, groupId _driver, _directionText];
                         } else {
-                            _text = localize "str_a3__munit___move____mgrpdis_abs____mgrpdir_1";
-                            _text = _text regexReplace ["3\.101", "2"];
-                            _text = _text regexReplace ["4\.1", "3"];
+                            _text = NRNC_localizedTexts get "move";
                             _text = format[_text, groupId _driver, _distanceText, _directionText];
                         };
                     };
@@ -254,19 +250,16 @@ if (_inVehicle) then {
                     private _distanceText = _distanceMessage select 0;
                     private _reportAsGrid = _distanceMessage select 1;
                     if (_reportAsGrid) then {
-                        _text = localize "str_a3_target____1___grid___3";
-                        _text = _text regexReplace ["3", "2"];
+                        _text = NRNC_localizedTexts get "vehicleTargetGrid";
                         _text = format[_text, _targetDisplayName, _distanceText];
                     } else {
                         private _directionText = [_unit, _targetPos, false] call NRNC_fnc_getDirection;
 
                         if (_distanceText isEqualTo "ZERO") then {
-                            _text = localize "str_a3_target____1____2";
+                            _text = NRNC_localizedTexts get "vehicleTargetClose";
                             _text = format[_text, _targetDisplayName, _directionText];
                         } else {
-                            _text = localize "str_a3_target____1____6_abs____7_cmps";
-                            _text = _text regexReplace ["6\.101", "2"];
-                            _text = _text regexReplace ["7\.101", "3"];
+                            _text = NRNC_localizedTexts get "vehicleTarget";
                             _text = format[_text, _targetDisplayName, _distanceText, _directionText];
                         };
                     };
@@ -286,11 +279,11 @@ if (_inVehicle) then {
                 if (!_canQueueSubtitles) exitWith {};
 
                 if ((_prevVehicleFuel >= LOW_FUEL_CALLOUT) && (_currentVehicleFuel < LOW_FUEL_CALLOUT)) then {
-                    private _text = localize "str_a3_low_fuel";
+                    private _text = NRNC_localizedTexts get "lowFuel";
                     [_unit, false, [_text], "SentFuelLow"] call NRNC_fnc_queueSpeech;
                 } else {
                     if ((_prevVehicleFuel >= NO_FUEL_CALLOUT) && (_currentVehicleFuel < NO_FUEL_CALLOUT)) then {
-                        private _text = localize "str_a3_no_fuel";
+                        private _text = NRNC_localizedTexts get "noFuel";
                         [_unit, false, [_text], "SentFuelCritical"] call NRNC_fnc_queueSpeech;
                     };
                 };
@@ -308,7 +301,7 @@ if (_inVehicle) then {
                 private _highlight = player isEqualTo (_gunner);
 
                 private _directSayConfig = ["VehicleCancelManualFire", "VehicleManualFire"] select (_currentVehicleManualFire);
-                private _text = [localize "str_a3_cancel_manual_fire", localize "str_a3_manual_fire"] select (_currentVehicleManualFire);
+                private _text = [NRNC_localizedTexts get "cancelManualFire", NRNC_localizedTexts get "manualFire"] select (_currentVehicleManualFire);
                 [_unit, _highlight, [_text], _directSayConfig] call NRNC_fnc_queueSpeech;
             };
         };
@@ -512,8 +505,7 @@ if (_inVehicle) then {
                 case "DISABLE MINE": {
                     private _highlight = _unit isEqualTo player;
 
-                    private _text = localize "str_a3___1_1___disarm_mine";
-                    _text = _text regexReplace ["1\.1", "1"];
+                    private _text = NRNC_localizedTexts get "disarmMine";
                     _text = format [_text, _groupId];
 
                     [_leader, _highlight, [_text], "SentCmdDeactivateMine"] call NRNC_fnc_queueSpeech;
@@ -539,8 +531,7 @@ if (_inVehicle) then {
                 case "HEAL SOLDIER": {
                     private _highlight = _unit isEqualTo player;
 
-                    private _text = localize "str_a3___1_1___heal____2";
-                    _text = _text regexReplace ["1\.1", "1"];
+                    private _text = NRNC_localizedTexts get "healSoldier";
                     _text = format [_text, _groupId, ""];
 
                     [_leader, _highlight, [_text], "SentCmdHealSomeone"] call NRNC_fnc_queueSpeech;
@@ -549,8 +540,7 @@ if (_inVehicle) then {
                 case "HEAL SELF": {
                     private _highlight = _unit isEqualTo player;
 
-                    private _text = localize "str_a3___1_1___patch_yourself_up";
-                    _text = _text regexReplace ["1\.1", "1"];
+                    private _text = NRNC_localizedTexts get "healSelf";
                     _text = format [_text, _groupId];
 
                     [_leader, _highlight, [_text], "SentCmdHealSelf"] call NRNC_fnc_queueSpeech;
@@ -559,7 +549,7 @@ if (_inVehicle) then {
                 case "REPAIR VEHICLE": {
                     private _highlight = _unit isEqualTo player;
 
-                    private _text = localize "str_a3___1___repair____2";
+                    private _text = NRNC_localizedTexts get "repair";
                     _text = format [_text, _groupId, ""];
 
                     [_leader, _highlight, [_text], "SentCmdRepair"] call NRNC_fnc_queueSpeech;
@@ -568,8 +558,7 @@ if (_inVehicle) then {
                 case "REFUEL": {
                     private _highlight = _unit isEqualTo player;
 
-                    private _text = localize "str_a3___1_1___refuel_vehicle____2____3";
-                    _text = _text regexReplace ["1\.1", "1"];
+                    private _text = NRNC_localizedTexts get "refuel";
                     _text = format [_text, _groupId, "", ""];
 
                     [_leader, _highlight, [_text], "SentCmdRefuel"] call NRNC_fnc_queueSpeech;
@@ -578,8 +567,7 @@ if (_inVehicle) then {
                 case "REARM": {
                     private _highlight = _unit isEqualTo player;
 
-                    private _text = localize "str_a3___1_1___rearm____2____3";
-                    _text = _text regexReplace ["1\.1", "1"];
+                    private _text = NRNC_localizedTexts get "rearm";
                     _text = format [_text, _groupId, "", ""];
 
                     [_leader, _highlight, [_text], "SentCmdRearm"] call NRNC_fnc_queueSpeech;
@@ -588,8 +576,7 @@ if (_inVehicle) then {
                 case "SUPPORT": {
                     private _highlight = _unit isEqualTo player;
 
-                    private _text = localize "str_a3___1_1___get_support____2____3";
-                    _text = _text regexReplace ["1\.1", "1"];
+                    private _text = NRNC_localizedTexts get "getSupport";
                     _text = format [_text, _groupId, "", ""];
 
                     [_leader, _highlight, [_text], "SentCmdSupport"] call NRNC_fnc_queueSpeech;
@@ -647,19 +634,19 @@ if (_inVehicle) then {
         private _directSayConfig = "";
         switch (_forEachIndex) do {
             case 0: {
-                _text = localize "str_a3___1___relax";
+                _text = NRNC_localizedTexts get "behaviourRelax";
                 _directSayConfig = "SentBehaviourSafe";
             };
             case 1: {
-                _text = localize "str_a3___1___aware";
+                _text = NRNC_localizedTexts get "behaviourAware";
                 _directSayConfig = "SentBehaviourAware";
             };
             case 2: {
-                _text = localize "str_a3___1___combat";
+                _text = NRNC_localizedTexts get "behaviourCombat";
                 _directSayConfig = "SentBehaviourCombat";
             };
             case 3: {
-                _text = localize "str_a3___1___stealth";
+                _text = NRNC_localizedTexts get "behaviourStealth";
                 _directSayConfig = "SentBehaviourStealth";
             };
         };
@@ -679,11 +666,10 @@ if (_inVehicle) then {
         private _orderPrefix = [_combatModeFire] call NRNC_fnc_getOrderPrefixMessage;
         private _text = "";
         if (_holdFire) then {
-            _text = localize "str_a3___1_1___hold_fire";
+            _text = NRNC_localizedTexts get "holdFire";
         } else {
-            _text = localize "str_a3___1_1___open_fire";
+            _text = NRNC_localizedTexts get "openFire";
         };
-        _text = _text regexReplace ["1\.1", "1"];
         _text = format [_text, _orderPrefix];
 
         private _directSayConfig = ["SentOpenFire", "SentHoldFire"] select (_holdFire);
@@ -701,11 +687,10 @@ if (_inVehicle) then {
         private _orderPrefix = [_combatModeEngage] call NRNC_fnc_getOrderPrefixMessage;
         private _text = "";
         if (_disengage) then {
-            _text = localize "str_a3___1_1___disengage";
+            _text = NRNC_localizedTexts get "disengage";
         } else {
-            _text = localize "str_a3___1_1___free_to_engage";
+            _text = NRNC_localizedTexts get "freeToEngage";
         };
-        _text = _text regexReplace ["1\.1", "1"];
         _text = format [_text, _orderPrefix];
 
         private _directSayConfig = ["SentLooseFormation", "SentKeepFormation"] select (_disengage);
@@ -718,7 +703,7 @@ if (_inVehicle) then {
         if (_leader isEqualTo player) then { // "Engage" order only comes from player manually
             private _orderPrefix = [_engaging] call NRNC_fnc_getOrderPrefixMessage;
 
-            private _text = localize "str_a3___1___engage";
+            private _text = NRNC_localizedTexts get "engageNoTarget";
             _text = format [_text, _orderPrefix];
 
             [_leader, true, [_text], "SentEngageNoTarget"] call NRNC_fnc_queueSpeech;
@@ -749,7 +734,7 @@ if (_inVehicle) then {
     if (_hiding isNotEqualTo []) then {
         private _orderPrefix = [_hiding] call NRNC_fnc_getOrderPrefixMessage;
 
-        private _text = localize "str_a3___1___take_cover";
+        private _text = NRNC_localizedTexts get "takeCover";
         _text = format [_text, _orderPrefix];
 
         private _highlight = player in _hiding;
@@ -780,7 +765,7 @@ if (_inVehicle) then {
         private _orderPrefix = "";
         private _allMove = _movingCount >= ((count _units) - 1);
         if (_allMove && (_movingCount > 1)) then {
-            _orderPrefix = localize "str_word_allgroup";
+            _orderPrefix = NRNC_localizedTexts get "allGroup";
         } else {
             _orderPrefix = [_moving] call NRNC_fnc_getOrderPrefixMessage;
         };
@@ -791,19 +776,16 @@ if (_inVehicle) then {
         private _distanceText = _distanceMessage select 0;
         private _reportAsGrid = _distanceMessage select 1;
         if (_reportAsGrid) then {
-            _text = localize "str_a3__munit___move___grid___mgrid";
+            _text = NRNC_localizedTexts get "moveGrid";
             _text = format[_text, _orderPrefix, _distanceText];
         } else {
             private _directionText = [_leader, _position, false] call NRNC_fnc_getDirection;
 
             if (_distanceText isEqualTo "ZERO") then {
-                _text = localize "str_a3__munit___move____mgrpdir_2";
-                _text = _text regexReplace ["4\.2", "2"];
+                _text = NRNC_localizedTexts get "moveClose";
                 _text = format[_text, _orderPrefix, _directionText];
             } else {
-                _text = localize "str_a3__munit___move____mgrpdis_abs____mgrpdir_1";
-                _text = _text regexReplace ["3\.101", "2"];
-                _text = _text regexReplace ["4\.1", "3"];
+                _text = NRNC_localizedTexts get "move";
                 _text = format[_text, _orderPrefix, _distanceText, _directionText];
             };
         };
@@ -816,8 +798,7 @@ if (_inVehicle) then {
     if (_gettingIn isNotEqualTo []) then {
         private _orderPrefix = [_gettingIn] call NRNC_fnc_getOrderPrefixMessage;
 
-        private _text = localize "str_a3___1_1___get_in";
-        _text = _text regexReplace ["1\.1", "1"];
+        private _text = NRNC_localizedTexts get "getIn";
         _text = format [_text, _orderPrefix];
 
         private _highlight = player in _gettingIn;
@@ -832,8 +813,7 @@ if (_inVehicle) then {
     if (_gettingOut isNotEqualTo []) then {
         private _orderPrefix = [_gettingOut] call NRNC_fnc_getOrderPrefixMessage;
 
-        private _text = localize "str_a3___1_1___dismount";
-        _text = _text regexReplace ["1\.1", "1"];
+        private _text = NRNC_localizedTexts get "dismount";
         _text = format [_text, _orderPrefix];
 
         private _highlight = player in _gettingOut;
@@ -848,8 +828,7 @@ if (_inVehicle) then {
     if (_stopping isNotEqualTo []) then {
         private _orderPrefix = [_stopping] call NRNC_fnc_getOrderPrefixMessage;
 
-        private _text = localize "str_a3___1_1___stop";
-        _text = _text regexReplace ["1\.1", "1"];
+        private _text = NRNC_localizedTexts get "stop";
         _text = format [_text, _orderPrefix];
 
         private _highlight = player in _stopping;
@@ -867,7 +846,7 @@ if (_inVehicle) then {
         private _actionsMessage = [];
         _actionsMessage pushBack _orderPrefix;
         _actionsMessage pushBack " - ";
-        _actionsMessage pushBack localize "str_action";
+        _actionsMessage pushBack (NRNC_localizedTexts get "action");
 
         private _highlight = player in _actions;
         [_leader, _highlight, _actionsMessage, "SentCmdAction"] call NRNC_fnc_queueSpeech;
@@ -880,7 +859,7 @@ if (_inVehicle) then {
 
     if (_suppressing isNotEqualTo []) then {
         private _highlight = player in _suppressing;
-        private _text = localize "str_a3_suppressive_fire_";
+        private _text = NRNC_localizedTexts get "suppressiveFire";
         [_leader, _highlight, [_text], "SentCmdSuppress"] call NRNC_fnc_queueSpeech;
 
         private _acknowledgingUnit = _suppressing select 0;
@@ -907,18 +886,16 @@ if (_inVehicle) then {
             private _distanceText = _distanceMessage select 0;
             private _reportAsGrid = _distanceMessage select 1;
             if (_reportAsGrid) then {
-                _text = localize "str_a3___1___engage_____2___grid___4";
-                _text = _text regexReplace ["4", "3"];
+                _text = NRNC_localizedTexts get "engageGrid";
                 _text = format[_text, _orderPrefix, _targetDisplayName, _distanceText];
             } else {
                 private _directionText = [_leader, _targetPosition, false] call NRNC_fnc_getDirection;
 
                 if (_distanceText isEqualTo "ZERO") then {
-                    _text = localize "str_a3___1___engage_____2";
+                    _text = NRNC_localizedTexts get "engageClose";
                     _text = format[_text, _orderPrefix, _targetDisplayName];
                 } else {
-                    _text = localize "str_a3___1___engage_____2____6";
-                    _text = _text regexReplace ["6", "3"];
+                    _text = NRNC_localizedTexts get "engage";
                     _text = format[_text, _orderPrefix, _targetDisplayName, _directionText];
                 };
             };
@@ -927,18 +904,16 @@ if (_inVehicle) then {
             private _distanceText = _distanceMessage select 0;
             private _reportAsGrid = _distanceMessage select 1;
             if (_reportAsGrid) then {
-                _text = localize "str_a3___1___target_____2___grid___4";
-                _text = _text regexReplace ["4", "3"];
+                _text = NRNC_localizedTexts get "targetGrid";
                 _text = format[_text, _orderPrefix, _targetDisplayName, _distanceText];
             } else {
                 private _directionText = [_leader, _targetPosition, false] call NRNC_fnc_getDirection;
 
                 if (_distanceText isEqualTo "ZERO") then {
-                    _text = localize "str_a3___1___target_____2";
+                    _text = NRNC_localizedTexts get "targetClose";
                     _text = format[_text, _orderPrefix, _targetDisplayName];
                 } else {
-                    _text = localize "str_a3___1___target_____2____6";
-                    _text = _text regexReplace ["6", "3"];
+                    _text = NRNC_localizedTexts get "target";
                     _text = format[_text, _orderPrefix, _targetDisplayName, _directionText];
                 };
             };
@@ -972,55 +947,55 @@ if (_inVehicle) then {
             case "COLUMN": {
                 _directSayConfig = _directSayConfig + "Column";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___column");
+                    _formationText pushBack (NRNC_localizedTexts get "formationColumn");
                 };
             };
             case "STAG COLUMN": {
                 _directSayConfig = _directSayConfig + "StaggeredColumn";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___staggered_col_");
+                    _formationText pushBack (NRNC_localizedTexts get "formationStaggeredColumn");
                 };
             };
             case "WEDGE": {
                 _directSayConfig = _directSayConfig + "Wedge";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___wedge");
+                    _formationText pushBack (NRNC_localizedTexts get "formationWedge");
                 };
             };
             case "ECH LEFT": {
                 _directSayConfig = _directSayConfig + "EcholonLeft";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___echelon_l_");
+                    _formationText pushBack (NRNC_localizedTexts get "formationEchelonL");
                 };
             };
             case "ECH RIGHT": {
                 _directSayConfig = _directSayConfig + "EcholonRight";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___echelon_r_");
+                    _formationText pushBack (NRNC_localizedTexts get "formationEchelonR");
                 };
             };
             case "VEE": {
                 _directSayConfig = _directSayConfig + "Vee";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___vee");
+                    _formationText pushBack (NRNC_localizedTexts get "formationVee");
                 };
             };
             case "LINE": {
                 _directSayConfig = _directSayConfig + "Line";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___line");
+                    _formationText pushBack (NRNC_localizedTexts get "formationLine");
                 };
             };
             case "FILE": {
                 _directSayConfig = _directSayConfig + "File";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___file");
+                    _formationText pushBack (NRNC_localizedTexts get "formationFile");
                 };
             };
             case "DIAMOND": {
                 _directSayConfig = _directSayConfig + "Diamond";
                 if (_playerIsLeader) then {
-                    _formationText pushBack (localize "str_a3_formation___diamond");
+                    _formationText pushBack (NRNC_localizedTexts get "formationDiamond");
                 };
             };
         };
@@ -1244,7 +1219,7 @@ if (_inVehicle) then {
     }];
     NRNC_events pushBack [_target, "Killed", _onTargetKilled];
 
-    private _targetDisplayName = localize "str_a3_namesound_veh_infantry_p";
+    private _targetDisplayName = NRNC_localizedTexts get "infantrySubtitle";
     private _isInfantryTarget = _target isKindOf "Man";
     private _multipleContactsReported = (count _deleteFromReport) > 1;
 
@@ -1259,22 +1234,16 @@ if (_inVehicle) then {
     private _distanceText = _distanceMessage select 0;
     private _reportAsGrid = _distanceMessage select 1;
     if (_reportAsGrid) then {
-        _text = localize "str_a3_contact____etargets___grid___egrid";
-        _text = _text regexReplace ["2", "1"];
-        _text = _text regexReplace ["3", "2"];
+        _text = NRNC_localizedTexts get "contactGrid";
         _text = format[_text, _targetDisplayName, _distanceText];
     } else {
         private _directionText = [_reportingUnit, _contactPos, true] call NRNC_fnc_getDirection;
 
         if (_distanceText isEqualTo "ZERO") then {
-            _text = localize "str_a3_contact____etargets";
-            _text = _text regexReplace ["2", "1"];
+            _text = NRNC_localizedTexts get "contactClose";
             _text = format[_text, _targetDisplayName];
         } else {
-            _text = localize "str_a3_contact____etargets____esenderdis_abs____esenderdir_1";
-            _text = _text regexReplace ["2", "1"];
-            _text = _text regexReplace ["7\.101", "2"];
-            _text = _text regexReplace ["8\.1", "3"];
+            _text = NRNC_localizedTexts get "contact";
             _text = format[_text, _targetDisplayName, _distanceText, _directionText];
         };
     };

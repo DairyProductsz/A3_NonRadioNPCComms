@@ -38,23 +38,23 @@ if (_reportAsGrid) then {
     _distanceText = mapGridPosition _position;
 } else {
     if (_distance <= 75) exitWith {
-        _distanceText = localize "STR_WORD_DIST75";
+        _distanceText = NRNC_localizedTexts get "distance75";
     };
     if (_roundedDistance in _reportAsDist1000) exitWith {
-        _distanceText = localize "STR_WORD_DIST1000";
+        _distanceText = NRNC_localizedTexts get "distance1000";
     };
     if (_roundedDistance in _reportAsDist1500) exitWith {
-        _distanceText = localize "STR_WORD_DIST1500";
+        _distanceText = NRNC_localizedTexts get "distance1500";
     };
     if (_roundedDistance in _reportAsDist2000) exitWith {
-        _distanceText = localize "STR_WORD_DIST2000";
+        _distanceText = NRNC_localizedTexts get "distance2000";
     };
     if (_roundedDistance in _reportAsDist2500) exitWith {
-        _distanceText = localize "STR_WORD_DIST2500";
+        _distanceText = NRNC_localizedTexts get "distance2500";
     };
 
-    private _localizeId = "STR_WORD_DIST" + (str _roundedDistance);
-    _distanceText = localize _localizeId;
+    private _localizedTextKey = "distance" + (str _roundedDistance);
+    _distanceText = NRNC_localizedTexts get _localizedTextKey;
 };
 
 [_distanceText, _reportAsGrid];

@@ -54,7 +54,7 @@ if (_altPrefixSystem) exitWith {
 };
 
 if (_count isEqualTo (_groupSize - 1) && (_groupSize > 2)) then {
-    _prefixMessage = localize "str_word_all";
+    _prefixMessage = NRNC_localizedTexts get "all";
 } else {
     private _unitTextList = [];
     private _prevGroupId = 0;

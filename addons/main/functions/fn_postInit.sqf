@@ -95,6 +95,8 @@ NRNC_speakingTimes = createHashMapFromArray [
     ["VehicleWatchTgt", 0.5]
 ];
 
+call NRNC_fnc_setupLocalizedText;
+
 // Handle player lines for vehicle commands
 addUserActionEventHandler ["commandLeft", "Activate", {
 	params ["_activated"];

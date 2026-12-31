@@ -23,12 +23,10 @@ private _handlerUnitHit = _unit addEventHandler ["Hit", {
                     if (_canQueueSubtitles) then {
                         private _text = "";
                         if ((behaviour _unit) isEqualTo "COMBAT") then {
-                            _text = localize "str_a3___1_1___hold_fire";
-                            _text = _text regexReplace ["1\.1", "1"];
+                            _text = NRNC_localizedTexts get "holdFire";
                             _text = format [_text, _instigatorGroupId];
                         } else {
-                            _text = localize "str_a3___2_1___cease_fire";
-                            _text = _text regexReplace ["2\.1", "1"];
+                            _text = NRNC_localizedTexts get "ceaseFire";
                             _text = format [_text, _instigatorGroupId];
                         };
 
@@ -40,12 +38,10 @@ private _handlerUnitHit = _unit addEventHandler ["Hit", {
 
                         private _text = "";
                         if ((behaviour _leader) isEqualTo "COMBAT") then {
-                            _text = localize "str_a3___1_1___hold_fire";
-                            _text = _text regexReplace ["1\.1", "1"];
+                            _text = NRNC_localizedTexts get "holdFire";
                             _text = format [_text, _instigatorGroupId];
                         } else {
-                            _text = localize "str_a3___2_1___cease_fire";
-                            _text = _text regexReplace ["2\.1", "1"];
+                            _text = NRNC_localizedTexts get "ceaseFire";
                             _text = format [_text, _instigatorGroupId];
                         };
 
@@ -64,11 +60,11 @@ private _handlerUnitFiring = _unit addEventHandler ["Fired", {
 
     if (_canQueueSubtitles && (behaviour _unit isEqualTo "COMBAT") && (_weapon isEqualTo "Throw")) then {
         if ("grenade" in (toLowerANSI _ammo)) then {
-            private _text = localize "str_a3_frag_out";
+            private _text = NRNC_localizedTexts get "fragOut";
             [_unit, false, [_text], "SentThrowingGrenade"] call NRNC_fnc_queueSpeech;
         } else {
             if ("smoke" in (toLowerANSI _ammo)) then {
-                private _text = localize "str_a3_smoke_out";
+                private _text = NRNC_localizedTexts get "smokeOut";
                 [_unit, false, [_text], "SentThrowingSmoke"] call NRNC_fnc_queueSpeech;
             };
         };

@@ -31,6 +31,7 @@ class CfgFunctions {
 			class resetCommVariables {};
 			class handleClientVehicleCommands {};
 			class onUnitGroupJoin {};
+			class setupLocalizedText {};
 		};
 	};
 };
