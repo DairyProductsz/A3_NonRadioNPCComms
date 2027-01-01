@@ -1,6 +1,6 @@
-Copyright © Dariusz Kubasiak-Mohamed, 2026
+Copyright © Dariusz Kubasiak-Mohamed, 2026.
 
-This work is licensed under the Arma Public License Share Alike (APL-SA) license
+This work is licensed under the [Arma Public License Share Alike (APL-SA)](https://www.bohemia.net/en/licenses/arma-public-license-share-alike) license.
 
 ## BRIEF SUMMARY OF THIS LICENSE
 PLEASE, NOTE THAT THIS SUMMARY HAS NO LEGAL EFFECT AND IS ONLY OF AN INFORMATORY NATURE DESIGNED FOR YOU TO GET THE BASIC INFORMATION ABOUT THE CONTENT OF THIS LICENCE. THE ONLY LEGALLY BINDING PROVISIONS ARE THOSE IN THE ORIGINAL AND FULL TEXT OF THIS LICENCE.
